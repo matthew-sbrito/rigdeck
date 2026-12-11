@@ -365,6 +365,14 @@ function buildTile(preset, i) {
   const fill = document.createElement('span');
   fill.className = 'press-fill';
 
+  if (preset.iconOn) {
+    const iconOn = document.createElement('span');
+    iconOn.className = 'icon-on';
+    iconOn.textContent = preset.iconOn;
+    iconWrap.appendChild(iconOn);
+    btn.classList.add('has-icon-on');
+  }
+
   btn.append(idx, iconWrap, label, fill);
   if (preset.pinned) btn.classList.add('pinned');
 
@@ -484,14 +492,31 @@ export async function renderGrid() {
   paginate(tiles);
   refreshWidgetTiles();
   applyRunning();
+  applyStates();
 }
 
 let runningIds = new Set();
+let tileStates = {};
 
 function applyRunning() {
   grid.querySelectorAll('.tile[data-preset-id]').forEach((tile) => {
     tile.classList.toggle('running', runningIds.has(tile.dataset.presetId));
   });
+}
+
+function applyStates() {
+  grid.querySelectorAll('.tile[data-preset-id]').forEach((tile) => {
+    const preset = state.presets.find((p) => p.id === tile.dataset.presetId);
+    if (!preset?.stateSource) return;
+    const on = tileStates[preset.stateSource] === true;
+    tile.classList.toggle('on', on);
+    if (preset.colorOn) tile.style.setProperty('--tile-accent', on ? preset.colorOn : colorFor(preset.id || preset.name));
+  });
+}
+
+export function setTileStates(s) {
+  tileStates = s || {};
+  applyStates();
 }
 
 export async function pollRunning() {
