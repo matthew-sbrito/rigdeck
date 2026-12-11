@@ -18,6 +18,7 @@ import { getStats } from './lib/stats.js';
 import { captureScreen, MonitorNotFoundError } from './lib/screens.js';
 import { scanDir, listRoots } from './lib/fs-scan.js';
 import { log, logError } from './lib/log.js';
+import { emit, subscribe } from './lib/events.js';
 import { translateKeybind } from './lib/keybind.js';
 import {
   getAudioState,
@@ -178,7 +179,9 @@ app.post<{ Body: Partial<Preset> }>('/api/presets', async (request, reply) => {
   const error = fsFolderPathError(request.body);
   if (error) return reply.code(400).send({ error });
   const preset = { ...request.body, id: request.body.id ?? randomUUID() } as Preset;
-  return store.create(preset);
+  const created = store.create(preset);
+  emit({ type: 'presets-changed' });
+  return created;
 });
 
 app.put<{ Params: { id: string }; Body: Partial<Preset> }>('/api/presets/:id', async (request, reply) => {
@@ -186,11 +189,13 @@ app.put<{ Params: { id: string }; Body: Partial<Preset> }>('/api/presets/:id', a
   if (error) return reply.code(400).send({ error });
   const updated = store.update(request.params.id, request.body);
   if (!updated) return reply.code(404).send({ error: 'not found' });
+  emit({ type: 'presets-changed' });
   return updated;
 });
 
 app.delete<{ Params: { id: string } }>('/api/presets/:id', async (request) => {
   store.remove(request.params.id);
+  emit({ type: 'presets-changed' });
   return { ok: true };
 });
 
@@ -211,6 +216,7 @@ app.post<{ Params: { id: string }; Body: { direction?: string } }>('/api/presets
   const otherIdx = siblings[swapPos].i;
   [list[idx], list[otherIdx]] = [list[otherIdx], list[idx]];
   store.replaceAll(list);
+  emit({ type: 'presets-changed' });
   return list;
 });
 
@@ -226,6 +232,7 @@ app.post<{ Body: { parentId?: string | null; ids?: unknown } }>('/api/presets/re
     return reply.code(400).send({ error: (e as Error).message });
   }
   store.replaceAll(result);
+  emit({ type: 'presets-changed' });
   return result;
 });
 
@@ -423,6 +430,7 @@ app.post<{ Body: Preset[] }>('/api/import', async (request, reply) => {
   const data = request.body;
   if (!Array.isArray(data)) return reply.code(400).send({ error: 'esperado um array de presets' });
   store.replaceAll(data);
+  emit({ type: 'presets-changed' });
   log(`import: substituiu store por ${data.length} itens`);
   return { ok: true, count: data.length };
 });
@@ -575,6 +583,21 @@ app.get('/api/audio/meters', async (request, reply) => {
   });
   request.raw.on('close', unsubscribe);
   reply.raw.on('error', unsubscribe);
+});
+
+app.get('/api/events', async (request, reply) => {
+  reply.hijack();
+  reply.raw.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
+  const ping = setInterval(() => reply.raw.write(': ping\n\n'), 25000);
+  const unsubscribe = subscribe((e) => {
+    reply.raw.write(`data: ${JSON.stringify(e)}\n\n`);
+  });
+  const close = () => {
+    clearInterval(ping);
+    unsubscribe();
+  };
+  request.raw.on('close', close);
+  reply.raw.on('error', close);
 });
 
 app.get('/api/audio/eq', async (_request, reply) => {
