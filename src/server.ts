@@ -40,6 +40,7 @@ import { getWeather } from './lib/weather.js';
 import { applyGsi, cfgText, EMPTY_CS2, libraryPathsOf, type Cs2State, type Cs2Payload } from './lib/cs2.js';
 import { STATE_SOURCES, WIDGET_TYPES, type Monitor, type Preset, type Program, type Sound } from './types.js';
 import { readStates, sameStates, usedSources } from './lib/states.js';
+import { startDeckHotkey } from './lib/deck-window.js';
 
 process.on('uncaughtException', (err) => logError('uncaughtException', err.stack ?? err));
 process.on('unhandledRejection', (err) => logError('unhandledRejection', err));
@@ -887,6 +888,8 @@ if (process.env.NODE_ENV !== 'test') {
     }
     log(`rigdeck server on ${address}`);
   });
+
+  startDeckHotkey(PORT);
 
   let eqAutoState: EqAutoState = { activeRuleId: null, savedBands: null };
   let eqAutoBusy = false;

@@ -24,7 +24,7 @@ const APP_BROWSER_CANDIDATES = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
 ];
 
-function pickAppBrowser(): string | null {
+export function pickAppBrowser(): string | null {
   return APP_BROWSER_CANDIDATES.find((p) => fs.existsSync(p)) ?? null;
 }
 
