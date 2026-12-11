@@ -426,6 +426,10 @@ header h1 span {
   border-radius: 6px;
 }
 
+.tile.running .tile-live {
+  right: 22px;
+}
+
 .tile.folder {
   border-style: dashed;
   border-color: color-mix(in srgb, var(--tile-accent, var(--accent)) 45%, var(--edge));
