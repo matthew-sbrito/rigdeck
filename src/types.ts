@@ -34,6 +34,9 @@ export interface Sound {
 
 export const WIDGET_TYPES = ['stopwatch', 'timer', 'pomodoro', 'games', 'mic', 'weather', 'network', 'music', 'cs2', 'output'];
 
+export const STATE_SOURCES = ['obs-mic', 'obs-record', 'obs-stream', 'mic-muted', 'master-muted'] as const;
+export type StateSource = (typeof STATE_SOURCES)[number];
+
 export interface Preset {
   id: string;
   name: string;
@@ -45,6 +48,9 @@ export interface Preset {
   steps?: PresetStep[];
   triggerProcess?: string | null;
   widget?: { type: string; options?: Record<string, unknown> };
+  stateSource?: StateSource | null;
+  iconOn?: string | null;
+  colorOn?: string | null;
 }
 
 export interface Monitor {

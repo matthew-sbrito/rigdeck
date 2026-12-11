@@ -18,7 +18,7 @@ import { getStats } from './lib/stats.js';
 import { captureScreen, MonitorNotFoundError } from './lib/screens.js';
 import { scanDir, listRoots } from './lib/fs-scan.js';
 import { log, logError } from './lib/log.js';
-import { emit, subscribe } from './lib/events.js';
+import { emit, subscribe, subscriberCount } from './lib/events.js';
 import { translateKeybind } from './lib/keybind.js';
 import {
   getAudioState,
@@ -38,7 +38,8 @@ import { groupGames } from './lib/games.js';
 import { parseWlan, rates, type NetSample } from './lib/network.js';
 import { getWeather } from './lib/weather.js';
 import { applyGsi, cfgText, EMPTY_CS2, libraryPathsOf, type Cs2State, type Cs2Payload } from './lib/cs2.js';
-import { WIDGET_TYPES, type Monitor, type Preset, type Program, type Sound } from './types.js';
+import { STATE_SOURCES, WIDGET_TYPES, type Monitor, type Preset, type Program, type Sound } from './types.js';
+import { readStates, sameStates, usedSources } from './lib/states.js';
 
 process.on('uncaughtException', (err) => logError('uncaughtException', err.stack ?? err));
 process.on('unhandledRejection', (err) => logError('unhandledRejection', err));
@@ -167,6 +168,7 @@ app.get('/api/presets/running', async (_request, reply) => {
 
 function fsFolderPathError(body: Partial<Preset>): string | null {
   if (body.kind === 'widget' && !WIDGET_TYPES.includes(body.widget?.type ?? '')) return 'widget desconhecido';
+  if (body.stateSource && !(STATE_SOURCES as readonly string[]).includes(body.stateSource)) return 'estado desconhecido';
   if (body.kind !== 'fs-folder') return null;
   const p = body.path;
   if (!p || !fs.existsSync(p) || !fs.statSync(p).isDirectory()) {
@@ -366,6 +368,26 @@ app.get('/api/media/cover', async (_request, reply) => {
     return reply.code(500).send({ error: (e as Error).message });
   }
 });
+
+let currentStates: Record<string, boolean> = {};
+let statesBusy = false;
+async function statesTick(): Promise<void> {
+  if (statesBusy || subscriberCount() === 0) return;
+  const fontes = usedSources(store.list());
+  if (fontes.length === 0) return;
+  statesBusy = true;
+  try {
+    const states = await readStates(fontes, { obs: sendObsRequest, audio: getAudioState });
+    if (!sameStates(currentStates, states)) {
+      currentStates = states;
+      emit({ type: 'states', states: currentStates });
+    }
+  } catch (e) {
+    logError('leitura de estados falhou:', (e as Error).message);
+  } finally {
+    statesBusy = false;
+  }
+}
 
 let netPrev: NetSample | null = null;
 app.get('/api/widgets/network', async (_request, reply) => {
@@ -592,6 +614,7 @@ app.get('/api/events', async (request, reply) => {
   const unsubscribe = subscribe((e) => {
     reply.raw.write(`data: ${JSON.stringify(e)}\n\n`);
   });
+  reply.raw.write(`data: ${JSON.stringify({ type: 'states', states: currentStates })}\n\n`);
   const close = () => {
     clearInterval(ping);
     unsubscribe();
@@ -752,6 +775,8 @@ app.post<{ Params: { id: string } }>('/api/sounds/:id/play', async (request, rep
   }
 });
 
+app.get('/api/states', async () => currentStates);
+
 const LOCAL_IPS = ['127.0.0.1', '::1', '::ffff:127.0.0.1'];
 
 app.get('/api/client', async (request) => ({ local: LOCAL_IPS.includes(request.ip) }));
@@ -810,6 +835,7 @@ app.post<{ Params: { id: string } }>('/api/presets/:id/run', async (request, rep
     const failed = results.filter((r) => !r.ok);
     if (failed.length) logError(`preset "${preset.name}" step failures:`, JSON.stringify(failed));
     reply.raw.write(JSON.stringify({ type: 'done', results }) + '\n');
+    statesTick();
     reply.raw.end();
   } catch (e) {
     const err = e as Error;
@@ -870,6 +896,7 @@ if (process.env.NODE_ENV !== 'test') {
     if (apply) setEq(apply);
     eqAutoState = next;
   }
+  setInterval(statesTick, 2000);
   setInterval(async () => {
     if (eqAutoBusy) return;
     eqAutoBusy = true;
