@@ -17,6 +17,14 @@ const stateSourceSelect = document.getElementById('item-state-source');
 const stateRow = stateSourceSelect.closest('.state-row');
 const iconOnInput = document.getElementById('item-icon-on');
 const colorOnInput = document.getElementById('item-color-on');
+const iconEditor = document.querySelector('.icon-editor');
+const iconImagePreview = document.getElementById('icon-image-preview');
+const iconImageInput = document.getElementById('item-icon-image');
+const clearIconImageBtn = document.getElementById('clear-icon-image');
+const bgOnInput = document.getElementById('item-bg-on');
+const bgColorInput = document.getElementById('item-bg-color');
+const titlePosSelect = document.getElementById('item-title-pos');
+let iconImageData = null;
 const formTitle = document.getElementById('form-title');
 const itemTypeSelect = document.getElementById('item-type');
 const itemParentSelect = document.getElementById('item-parent');
@@ -403,6 +411,7 @@ function applyItemType() {
   stepsEl.style.display = kind === 'launcher' ? '' : 'none';
   document.getElementById('add-step').style.display = kind === 'launcher' ? '' : 'none';
   fsPathRow.style.display = kind === 'fs-folder' ? '' : 'none';
+  iconEditor.style.display = kind === 'launcher' || kind === 'folder' ? '' : 'none';
   itemTriggerPicker.style.display = kind === 'folder' ? '' : 'none';
   stateRow.style.display = kind === 'launcher' ? '' : 'none';
   syncStateInputs();
@@ -412,6 +421,30 @@ function syncStateInputs() {
   const off = !stateSourceSelect.value;
   iconOnInput.disabled = off;
   colorOnInput.disabled = off;
+}
+
+function setIconImage(data) {
+  iconImageData = data;
+  if (data) iconImagePreview.src = data;
+  else iconImagePreview.removeAttribute('src');
+  iconImagePreview.hidden = !data;
+  clearIconImageBtn.hidden = !data;
+  iconImageInput.value = '';
+}
+
+function loadIconImage(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 128 / img.width, 128 / img.height);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    setIconImage(canvas.toDataURL('image/png'));
+  };
+  img.src = url;
 }
 
 export function loadIntoForm(preset) {
@@ -429,6 +462,10 @@ export function loadIntoForm(preset) {
   stateSourceSelect.value = preset.stateSource || '';
   iconOnInput.value = preset.iconOn || '';
   colorOnInput.value = preset.colorOn || '#ff4d4d';
+  setIconImage(preset.iconImage || null);
+  bgOnInput.checked = !!preset.bgColor;
+  bgColorInput.value = preset.bgColor || '#4ea1ff';
+  titlePosSelect.value = preset.titlePos || 'bottom';
   triggerChips = (preset.triggerProcess || '')
     .split(',')
     .map((s) => s.trim())
@@ -460,6 +497,10 @@ export function newForm() {
   stateSourceSelect.value = '';
   iconOnInput.value = '';
   colorOnInput.value = '#ff4d4d';
+  setIconImage(null);
+  bgOnInput.checked = false;
+  bgColorInput.value = '#4ea1ff';
+  titlePosSelect.value = 'bottom';
   itemTriggerProcessInput.value = '';
   triggerChips = [];
   renderTriggerChips();
@@ -839,6 +880,10 @@ for (const btn of stepsVariantTabs.querySelectorAll('[data-variant]')) {
 
 itemTypeSelect.onchange = applyItemType;
 stateSourceSelect.onchange = syncStateInputs;
+iconImageInput.onchange = () => {
+  if (iconImageInput.files[0]) loadIconImage(iconImageInput.files[0]);
+};
+clearIconImageBtn.onclick = () => setIconImage(null);
 
 document.getElementById('new-preset').onclick = newForm;
 
@@ -866,6 +911,9 @@ document.getElementById('save-preset').onclick = async () => {
   data.stateSource = hasState ? stateSourceSelect.value : null;
   data.iconOn = hasState ? iconOnInput.value.trim() : null;
   data.colorOn = hasState ? colorOnInput.value : null;
+  data.iconImage = iconImageData || null;
+  data.bgColor = bgOnInput.checked ? bgColorInput.value : null;
+  data.titlePos = titlePosSelect.value;
   if (kind === 'widget') data.widget = editingWidget.widget;
   if (kind === 'folder') {
     data.triggerProcess = triggerChips.map((c) => c.processName).join(',') || null;

@@ -104,6 +104,18 @@
           </div>
           <input id="preset-name" placeholder="NOME" />
           <input id="item-icon" placeholder="Ícone (emoji opcional — Win+. abre o seletor)" maxlength="8" />
+          <div class="icon-editor">
+            <img id="icon-image-preview" alt="Imagem do botão" hidden />
+            <label class="btn-ghost small">🖼️ IMAGEM<input id="item-icon-image" type="file" accept="image/*" hidden /></label>
+            <button type="button" class="btn-ghost small" id="clear-icon-image" hidden>Tirar imagem</button>
+            <label class="fs-toggle"><input type="checkbox" id="item-bg-on" /> cor de fundo</label>
+            <input id="item-bg-color" type="color" value="#4ea1ff" aria-label="Cor de fundo" />
+            <select id="item-title-pos" aria-label="Posição do título">
+              <option value="bottom">Título embaixo</option>
+              <option value="top">Título em cima</option>
+              <option value="hidden">Sem título</option>
+            </select>
+          </div>
           <div class="state-row">
             <select id="item-state-source" aria-label="Estado do botão">
               <option value="">Sem estado</option>
