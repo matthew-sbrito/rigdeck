@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
-import { processNameFor, pidKeyFor, killByPath } from '../src/lib/executor.js';
+import { processNameFor, pidKeyFor, killByPath, runPreset } from '../src/lib/executor.js';
+import type { Preset } from '../src/types.js';
 
 test('usa processName explicito quando presente', () => {
   assert.strictEqual(processNameFor({ type: 'launch', target: 'C:\\x\\Foo.exe', processName: 'bar' }), 'bar');
@@ -25,6 +26,13 @@ test('usa processName explicito mesmo com target sendo URL', () => {
 test('killByPath devolve ok:false pra alvo que nao e .exe (nao da pra adivinhar o processo)', async () => {
   const result = await killByPath('C:\\Users\\alguem\\Documentos\\nota.txt');
   assert.strictEqual(result.ok, false);
+});
+
+test('runPreset espera o delayMs do passo antes de rodar', async () => {
+  const started = Date.now();
+  const results = await runPreset({ id: 't', name: 't', steps: [{ type: 'cmd', command: 'echo a', delayMs: 150 }] } as Preset, []);
+  assert.ok(Date.now() - started >= 140);
+  assert.strictEqual(results[0].ok, true);
 });
 
 test('pidKeyFor usa o target do passo, nao a posicao -- reordenar passos nao troca a chave', () => {

@@ -629,6 +629,22 @@ function renderSteps() {
       row.append(typeSel, target, pickBtn, processInput, monitorSel, fullscreen, removeBtn);
     }
 
+    const delayInput = document.createElement('input');
+    delayInput.type = 'number';
+    delayInput.className = 'step-delay';
+    delayInput.min = '0';
+    delayInput.step = '0.5';
+    delayInput.placeholder = 'espera (s)';
+    delayInput.title = 'Espera antes deste passo, em segundos';
+    delayInput.setAttribute('aria-label', 'Espera em segundos');
+    delayInput.value = step.delayMs ? step.delayMs / 1000 : '';
+    delayInput.oninput = () => {
+      const n = Number(delayInput.value);
+      if (n > 0) state.steps[i].delayMs = Math.round(n * 1000);
+      else delete state.steps[i].delayMs;
+    };
+    row.insertBefore(delayInput, removeBtn);
+
     stepsEl.appendChild(row);
   });
 }
