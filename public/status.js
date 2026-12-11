@@ -7,6 +7,10 @@ const statsEl = document.getElementById('stats');
 
 let lastStats = null;
 
+export function getLastStats() {
+  return lastStats;
+}
+
 export async function pingStatus() {
   try {
     await api('/version');
@@ -86,6 +90,7 @@ export async function pollStats() {
   try {
     const s = await api('/stats');
     lastStats = s;
+    document.dispatchEvent(new Event('stats:update'));
     renderStats(s);
   } catch {
     statsEl.innerHTML = '';

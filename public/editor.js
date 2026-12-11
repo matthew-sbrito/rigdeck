@@ -24,6 +24,7 @@ const clearIconImageBtn = document.getElementById('clear-icon-image');
 const bgOnInput = document.getElementById('item-bg-on');
 const bgColorInput = document.getElementById('item-bg-color');
 const titlePosSelect = document.getElementById('item-title-pos');
+const liveSourceSelect = document.getElementById('item-live-source');
 let iconImageData = null;
 const formTitle = document.getElementById('form-title');
 const itemTypeSelect = document.getElementById('item-type');
@@ -412,6 +413,7 @@ function applyItemType() {
   document.getElementById('add-step').style.display = kind === 'launcher' ? '' : 'none';
   fsPathRow.style.display = kind === 'fs-folder' ? '' : 'none';
   iconEditor.style.display = kind === 'launcher' || kind === 'folder' ? '' : 'none';
+  liveSourceSelect.style.display = kind === 'launcher' || kind === 'folder' ? '' : 'none';
   itemTriggerPicker.style.display = kind === 'folder' ? '' : 'none';
   stateRow.style.display = kind === 'launcher' ? '' : 'none';
   syncStateInputs();
@@ -466,6 +468,7 @@ export function loadIntoForm(preset) {
   bgOnInput.checked = !!preset.bgColor;
   bgColorInput.value = preset.bgColor || '#4ea1ff';
   titlePosSelect.value = preset.titlePos || 'bottom';
+  liveSourceSelect.value = preset.liveSource || '';
   triggerChips = (preset.triggerProcess || '')
     .split(',')
     .map((s) => s.trim())
@@ -501,6 +504,7 @@ export function newForm() {
   bgOnInput.checked = false;
   bgColorInput.value = '#4ea1ff';
   titlePosSelect.value = 'bottom';
+  liveSourceSelect.value = '';
   itemTriggerProcessInput.value = '';
   triggerChips = [];
   renderTriggerChips();
@@ -914,6 +918,7 @@ document.getElementById('save-preset').onclick = async () => {
   data.iconImage = iconImageData || null;
   data.bgColor = bgOnInput.checked ? bgColorInput.value : null;
   data.titlePos = titlePosSelect.value;
+  data.liveSource = (kind === 'launcher' || kind === 'folder') && liveSourceSelect.value ? liveSourceSelect.value : null;
   if (kind === 'widget') data.widget = editingWidget.widget;
   if (kind === 'folder') {
     data.triggerProcess = triggerChips.map((c) => c.processName).join(',') || null;

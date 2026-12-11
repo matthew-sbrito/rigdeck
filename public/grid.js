@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { state } from './state.js';
 import { showToast } from './toast.js';
+import { getLastStats } from './status.js';
 import { enableTileDrag } from './tile-drag.js';
 import { buildWidgetTile, refreshWidgetTiles } from './widgets/registry.js';
 import './widgets/timers.js';
@@ -38,6 +39,20 @@ function customIconImg(src) {
   return img;
 }
 
+const LIVE_FORMATS = {
+  cpu: (s) => `${s.cpuPercent}%`,
+  ram: (s) => `${s.ramPercent}%`,
+  disk: (s) => `${s.diskFreeGB}GB`,
+  clock: () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }),
+};
+
+function buildLiveTag(source) {
+  const span = document.createElement('span');
+  span.className = 'tile-live';
+  span.dataset.live = source;
+  return span;
+}
+
 function applyLook(btn, item) {
   if (item.bgColor) {
     btn.style.setProperty('--tile-accent', item.bgColor);
@@ -72,6 +87,7 @@ function buildFolderTile(folder, i, childCount) {
   label.textContent = `${folder.name} (${childCount})`;
 
   btn.append(idx, iconWrap, label);
+  if (folder.liveSource) btn.append(buildLiveTag(folder.liveSource));
   applyLook(btn, folder);
   if (folder.pinned) btn.classList.add('pinned');
   btn.onclick = () => {
@@ -402,6 +418,7 @@ function buildTile(preset, i) {
   }
 
   btn.append(idx, iconWrap, label, fill);
+  if (preset.liveSource) btn.append(buildLiveTag(preset.liveSource));
   applyLook(btn, preset);
   if (preset.pinned) btn.classList.add('pinned');
 
@@ -538,6 +555,7 @@ export async function renderGrid() {
   refreshWidgetTiles();
   applyRunning();
   applyStates();
+  refreshLiveTiles();
 }
 
 let runningIds = new Set();
@@ -563,6 +581,16 @@ export function setTileStates(s) {
   tileStates = s || {};
   applyStates();
 }
+
+export function refreshLiveTiles() {
+  const s = getLastStats();
+  grid.querySelectorAll('.tile-live').forEach((el) => {
+    el.textContent = s ? LIVE_FORMATS[el.dataset.live](s) : '--';
+  });
+}
+
+document.addEventListener('stats:update', refreshLiveTiles);
+setInterval(refreshLiveTiles, 15000);
 
 export async function pollRunning() {
   try {

@@ -55,6 +55,7 @@ export interface Preset {
   iconImage?: string | null;
   bgColor?: string | null;
   titlePos?: 'bottom' | 'top' | 'hidden';
+  liveSource?: 'cpu' | 'ram' | 'disk' | 'clock' | null;
 }
 
 export interface Monitor {
