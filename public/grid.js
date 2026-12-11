@@ -555,7 +555,7 @@ function applyStates() {
     if (!preset?.stateSource) return;
     const on = tileStates[preset.stateSource] === true;
     tile.classList.toggle('on', on);
-    if (preset.colorOn) tile.style.setProperty('--tile-accent', on ? preset.colorOn : colorFor(preset.id || preset.name));
+    if (preset.colorOn) tile.style.setProperty('--tile-accent', on ? preset.colorOn : preset.bgColor || colorFor(preset.id || preset.name));
   });
 }
 

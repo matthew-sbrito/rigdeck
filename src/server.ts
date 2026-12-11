@@ -449,7 +449,7 @@ app.get('/api/export', async (_request, reply) => {
   return store.list();
 });
 
-app.post<{ Body: Preset[] }>('/api/import', async (request, reply) => {
+app.post<{ Body: Preset[] }>('/api/import', { bodyLimit: 50 * 1024 * 1024 }, async (request, reply) => {
   const data = request.body;
   if (!Array.isArray(data)) return reply.code(400).send({ error: 'esperado um array de presets' });
   store.replaceAll(data);
