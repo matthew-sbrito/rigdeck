@@ -819,16 +819,21 @@ app.post<{ Body: { path?: string } }>('/api/fs/kill', async (request, reply) => 
   return killByPath(target);
 });
 
-app.post<{ Params: { id: string } }>('/api/presets/:id/run', async (request, reply) => {
+app.post<{ Params: { id: string }; Querystring: { variant?: string } }>('/api/presets/:id/run', async (request, reply) => {
   const preset = store.get(request.params.id);
   if (!preset) return reply.code(404).send({ error: 'not found' });
-  log(`running preset "${preset.name}" (${preset.id}):`, JSON.stringify(preset.steps));
+  let run = preset;
+  if (request.query.variant === 'double') {
+    if (!preset.doubleSteps?.length) return reply.code(400).send({ error: 'sem passos de toque duplo' });
+    run = { ...preset, steps: preset.doubleSteps };
+  }
+  log(`running preset "${preset.name}" (${preset.id}):`, JSON.stringify(run.steps));
   reply.hijack();
   reply.raw.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
   try {
     const monitors = await getMonitors();
     log('monitors detected:', JSON.stringify(monitors));
-    const results = await runPreset(preset, monitors, (entry, index, total) => {
+    const results = await runPreset(run, monitors, (entry, index, total) => {
       reply.raw.write(JSON.stringify({ type: 'step', index, total, ...entry }) + '\n');
     });
     log(`preset "${preset.name}" results:`, JSON.stringify(results));
@@ -850,7 +855,7 @@ app.post<{ Params: { id: string } }>('/api/presets/:id/kill', async (request, re
   if (!preset) return reply.code(404).send({ error: 'not found' });
   log(`killing processes for preset "${preset.name}" (${preset.id})`);
   try {
-    const results = await killPreset(preset);
+    const results = await killPreset({ ...preset, steps: [...(preset.steps ?? []), ...(preset.doubleSteps ?? [])] });
     log(`kill results for "${preset.name}":`, JSON.stringify(results));
     return { results };
   } catch (e) {

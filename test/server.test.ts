@@ -343,6 +343,13 @@ test('EQ regras: cria, sobrescreve por processo, valida e remove', async () => {
   assert.deepStrictEqual(list, []);
 });
 
+test('POST /api/presets/:id/run?variant=double sem doubleSteps da 400', async () => {
+  const created = await (await api('/api/presets', { method: 'POST', body: JSON.stringify({ name: 'Sem duplo', steps: [] }) })).json();
+  const res = await api(`/api/presets/${created.id}/run?variant=double`, { method: 'POST' });
+  assert.strictEqual(res.status, 400);
+  assert.deepStrictEqual(await res.json(), { error: 'sem passos de toque duplo' });
+});
+
 test('POST /api/fs/kill 400 sem path', async () => {
   const res = await api('/api/fs/kill', { method: 'POST', body: JSON.stringify({}) });
   assert.strictEqual(res.status, 400);

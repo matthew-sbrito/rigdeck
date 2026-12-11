@@ -46,6 +46,7 @@ export interface Preset {
   parentId?: string | null;
   pinned?: boolean;
   steps?: PresetStep[];
+  doubleSteps?: PresetStep[];
   triggerProcess?: string | null;
   widget?: { type: string; options?: Record<string, unknown> };
   stateSource?: StateSource | null;

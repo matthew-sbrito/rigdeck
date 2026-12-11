@@ -28,6 +28,9 @@ const itemTriggerSuggestions = document.getElementById('item-trigger-suggestions
 const itemTriggerChips = document.getElementById('item-trigger-chips');
 let triggerChips = [];
 let editingWidget = null;
+const stepVariants = { single: [], double: [] };
+let stepsVariant = 'single';
+const stepsVariantTabs = document.querySelector('.steps-variant');
 
 function refresh() {
   document.dispatchEvent(new CustomEvent('deck:refresh'));
@@ -382,9 +385,21 @@ itemTriggerProcessInput.addEventListener('keydown', (e) => {
   itemTriggerSuggestions.hidden = true;
 });
 
+function selectStepsVariant(variant) {
+  stepsVariant = variant;
+  state.steps = stepVariants[variant];
+  for (const btn of stepsVariantTabs.querySelectorAll('[data-variant]')) {
+    const active = btn.dataset.variant === variant;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  }
+  renderSteps();
+}
+
 function applyItemType() {
   const kind = editingWidget ? 'widget' : itemTypeSelect.value;
   itemTypeSelect.style.display = editingWidget ? 'none' : '';
+  stepsVariantTabs.style.display = kind === 'launcher' ? '' : 'none';
   stepsEl.style.display = kind === 'launcher' ? '' : 'none';
   document.getElementById('add-step').style.display = kind === 'launcher' ? '' : 'none';
   fsPathRow.style.display = kind === 'fs-folder' ? '' : 'none';
@@ -405,7 +420,8 @@ export function loadIntoForm(preset) {
   formTitle.textContent = `Editando: ${preset.name}`;
   nameInput.value = preset.name;
   iconInput.value = preset.icon || '';
-  state.steps = JSON.parse(JSON.stringify(preset.steps || []));
+  stepVariants.single = JSON.parse(JSON.stringify(preset.steps || []));
+  stepVariants.double = JSON.parse(JSON.stringify(preset.doubleSteps || []));
   renderParentOptions(preset.id);
   itemTypeSelect.value = preset.kind === 'folder' || preset.kind === 'fs-folder' ? preset.kind : 'launcher';
   itemParentSelect.value = preset.parentId || '';
@@ -426,7 +442,7 @@ export function loadIntoForm(preset) {
   itemTriggerProcessInput.value = '';
   renderTriggerChips();
   applyItemType();
-  renderSteps();
+  selectStepsVariant('single');
 }
 
 export function newForm() {
@@ -435,7 +451,8 @@ export function newForm() {
   formTitle.textContent = 'Novo preset';
   nameInput.value = '';
   iconInput.value = '';
-  state.steps = [];
+  stepVariants.single = [];
+  stepVariants.double = [];
   renderParentOptions(null);
   itemTypeSelect.value = 'launcher';
   itemParentSelect.value = state.currentFolderId || '';
@@ -447,7 +464,7 @@ export function newForm() {
   triggerChips = [];
   renderTriggerChips();
   applyItemType();
-  renderSteps();
+  selectStepsVariant('single');
 }
 
 const STEP_TYPES = [
@@ -816,6 +833,10 @@ document.getElementById('add-step').onclick = () => {
   renderSteps();
 };
 
+for (const btn of stepsVariantTabs.querySelectorAll('[data-variant]')) {
+  btn.onclick = () => selectStepsVariant(btn.dataset.variant);
+}
+
 itemTypeSelect.onchange = applyItemType;
 stateSourceSelect.onchange = syncStateInputs;
 
@@ -837,7 +858,8 @@ document.getElementById('save-preset').onclick = async () => {
     kind,
     icon: iconInput.value.trim(),
     parentId: itemParentSelect.value || null,
-    steps: kind === 'launcher' ? state.steps : [],
+    steps: kind === 'launcher' ? stepVariants.single : [],
+    doubleSteps: kind === 'launcher' ? stepVariants.double : [],
   };
   if (kind === 'fs-folder') data.path = itemFsPathInput.value.trim();
   const hasState = kind === 'launcher' && stateSourceSelect.value;

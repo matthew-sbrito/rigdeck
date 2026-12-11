@@ -402,10 +402,26 @@ function buildTile(preset, i) {
   btn.addEventListener('touchend', cancelPress);
   btn.addEventListener('touchmove', cancelPress);
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  let tapTimer = null;
   btn.onclick = () => {
     if (longPressed) return;
-    haptic(20);
-    runPreset(preset.id, btn);
+    if (!preset.doubleSteps?.length) {
+      haptic(20);
+      runPreset(preset.id, btn);
+      return;
+    }
+    if (tapTimer) {
+      clearTimeout(tapTimer);
+      tapTimer = null;
+      haptic(20);
+      runPreset(preset.id, btn, 'double');
+      return;
+    }
+    tapTimer = setTimeout(() => {
+      tapTimer = null;
+      haptic(20);
+      runPreset(preset.id, btn);
+    }, 280);
   };
   return btn;
 }
@@ -531,12 +547,13 @@ export async function pollRunning() {
   }
 }
 
-async function runPreset(id, btn) {
+async function runPreset(id, btn, variant) {
   if (btn.classList.contains('loading')) return;
   btn.classList.add('firing', 'loading');
   setTimeout(() => btn.classList.remove('firing'), 200);
+  const query = variant === 'double' ? '?variant=double' : '';
   try {
-    const res = await fetch(`/api/presets/${id}/run`, { method: 'POST' });
+    const res = await fetch(`/api/presets/${id}/run${query}`, { method: 'POST' });
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
 
     const reader = res.body.getReader();

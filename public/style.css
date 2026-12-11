@@ -746,6 +746,8 @@ input:focus, select:focus {
 
 #steps { margin-top: 4px; }
 
+.steps-variant { display: flex; gap: 8px; margin-bottom: 10px; }
+
 .step-row .step-target {
   flex: 1;
   min-width: 200px;
