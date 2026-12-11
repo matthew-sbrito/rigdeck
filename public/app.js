@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { state } from './state.js';
 import { showToast } from './toast.js';
-import { renderGrid, pollRunning } from './grid.js';
+import { renderGrid, pollRunning, setTileStates } from './grid.js';
 import { renderPresetList, renderProgramsList, renderObsScenesList, newForm } from './editor.js';
 import { pingStatus, checkVersion, pollStats } from './status.js';
 import { wireMediaBar } from './media-bar.js';
@@ -44,9 +44,21 @@ const polls = [
   [pollRunning, 4000],
 ];
 let pollTimers = [];
+let eventSource = null;
+function openEvents() {
+  const es = new EventSource('/api/events');
+  es.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'presets-changed') document.dispatchEvent(new Event('deck:refresh'));
+    else if (msg.type === 'states') setTileStates(msg.states);
+  };
+  return es;
+}
 function setPolling(on) {
   pollTimers.forEach(clearInterval);
   pollTimers = on ? polls.map(([fn, ms]) => (fn(), setInterval(fn, ms))) : [];
+  eventSource?.close();
+  eventSource = on ? openEvents() : null;
 }
 setPolling(document.visibilityState === 'visible');
 document.addEventListener('visibilitychange', () => setPolling(document.visibilityState === 'visible'));
