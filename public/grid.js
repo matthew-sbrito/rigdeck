@@ -30,6 +30,23 @@ function haptic(pattern) {
   if (navigator.vibrate) navigator.vibrate(pattern);
 }
 
+function customIconImg(src) {
+  const img = document.createElement('img');
+  img.className = 'icon';
+  img.alt = '';
+  img.src = src;
+  return img;
+}
+
+function applyLook(btn, item) {
+  if (item.bgColor) {
+    btn.style.setProperty('--tile-accent', item.bgColor);
+    btn.classList.add('custom-bg');
+  }
+  if (item.titlePos === 'top') btn.classList.add('title-top');
+  if (item.titlePos === 'hidden') btn.classList.add('title-hidden');
+}
+
 function buildFolderTile(folder, i, childCount) {
   const btn = document.createElement('button');
   btn.className = 'tile folder';
@@ -42,14 +59,20 @@ function buildFolderTile(folder, i, childCount) {
   idx.textContent = String(i + 1).padStart(2, '0');
 
   const iconWrap = document.createElement('div');
-  iconWrap.className = 'icon-wrap fallback';
-  iconWrap.textContent = folder.icon || '📁';
+  if (folder.iconImage) {
+    iconWrap.className = 'icon-wrap';
+    iconWrap.append(customIconImg(folder.iconImage));
+  } else {
+    iconWrap.className = 'icon-wrap fallback';
+    iconWrap.textContent = folder.icon || '📁';
+  }
 
   const label = document.createElement('span');
   label.className = 'tile-label';
   label.textContent = `${folder.name} (${childCount})`;
 
   btn.append(idx, iconWrap, label);
+  applyLook(btn, folder);
   if (folder.pinned) btn.classList.add('pinned');
   btn.onclick = () => {
     haptic(15);
@@ -275,7 +298,9 @@ function buildTile(preset, i) {
     iconWrap.appendChild(span);
     iconWrap.classList.add('fallback');
   };
-  if (preset.icon) {
+  if (preset.iconImage) {
+    iconWrap.append(customIconImg(preset.iconImage));
+  } else if (preset.icon) {
     setFallbackText(preset.icon);
   } else {
     const iconSources = (preset.steps || [])
@@ -377,6 +402,7 @@ function buildTile(preset, i) {
   }
 
   btn.append(idx, iconWrap, label, fill);
+  applyLook(btn, preset);
   if (preset.pinned) btn.classList.add('pinned');
 
   let pressTimer = null;

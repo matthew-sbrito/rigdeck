@@ -119,6 +119,15 @@ test('PUT /api/presets/:id com stateSource desconhecido da 400', async () => {
   assert.strictEqual(res.status, 400);
 });
 
+test('PUT /api/presets/:id com iconImage fora de data:image da 400', async () => {
+  const list = await (await api('/api/presets')).json();
+  const res = await api(`/api/presets/${list[0].id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ iconImage: 'http://x' }),
+  });
+  assert.strictEqual(res.status, 400);
+});
+
 test('GET /api/export manda Content-Disposition de download', async () => {
   const res = await api('/api/export');
   assert.match(res.headers.get('content-disposition') || '', /attachment; filename="rigdeck-backup-.*\.json"/);

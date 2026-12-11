@@ -52,6 +52,9 @@ export interface Preset {
   stateSource?: StateSource | null;
   iconOn?: string | null;
   colorOn?: string | null;
+  iconImage?: string | null;
+  bgColor?: string | null;
+  titlePos?: 'bottom' | 'top' | 'hidden';
 }
 
 export interface Monitor {

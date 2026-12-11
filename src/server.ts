@@ -169,6 +169,7 @@ app.get('/api/presets/running', async (_request, reply) => {
 function fsFolderPathError(body: Partial<Preset>): string | null {
   if (body.kind === 'widget' && !WIDGET_TYPES.includes(body.widget?.type ?? '')) return 'widget desconhecido';
   if (body.stateSource && !(STATE_SOURCES as readonly string[]).includes(body.stateSource)) return 'estado desconhecido';
+  if (body.iconImage && (!body.iconImage.startsWith('data:image/') || body.iconImage.length > 200000)) return 'imagem inválida';
   if (body.kind !== 'fs-folder') return null;
   const p = body.path;
   if (!p || !fs.existsSync(p) || !fs.statSync(p).isDirectory()) {
