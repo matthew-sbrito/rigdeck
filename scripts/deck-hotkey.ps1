@@ -33,7 +33,7 @@ function Raise-Deck([IntPtr]$h) {
 }
 
 function Toggle-Deck {
-    $h = [DeckWin]::FindWindow($null, 'RigDeck')
+    $h = [DeckWin]::FindWindow([NullString]::Value, 'RigDeck')
     if ($h -ne [IntPtr]::Zero) {
         if ([DeckWin]::IsWindowVisible($h) -and [DeckWin]::GetForegroundWindow() -eq $h) {
             [DeckWin]::ShowWindow($h, 0) | Out-Null
@@ -45,7 +45,7 @@ function Toggle-Deck {
     Start-Process $Browser "--app=$Url --window-size=560,380"
     for ($i = 0; $i -lt 50; $i++) {
         Start-Sleep -Milliseconds 200
-        $h = [DeckWin]::FindWindow($null, 'RigDeck')
+        $h = [DeckWin]::FindWindow([NullString]::Value, 'RigDeck')
         if ($h -ne [IntPtr]::Zero) {
             Raise-Deck $h
             return
