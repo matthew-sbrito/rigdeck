@@ -1397,6 +1397,7 @@ input:focus, select:focus {
 .icon-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
 #icon-image-preview { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
 .icon-editor input[type="color"] { width: 44px; flex: 0 0 44px; padding: 4px; }
+#item-live-source { margin-bottom: 12px; }
 .state-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .state-row select { flex: 1 1 160px; min-width: 0; }
 .state-row #item-icon-on { flex: 1 1 90px; min-width: 0; }
