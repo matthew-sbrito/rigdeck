@@ -239,6 +239,9 @@ export async function runPreset(
     if (onStep) onStep(entry, results.length - 1, preset.steps?.length ?? 0);
   };
   for (const step of preset.steps ?? []) {
+    if (step.delayMs && step.delayMs > 0) {
+      await new Promise((r) => setTimeout(r, Math.min(step.delayMs!, 60000)));
+    }
     if (step.type === 'cmd') {
       const result = await runCommand(step.command);
       record({ step: step.command, ...result });

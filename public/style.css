@@ -756,6 +756,11 @@ input:focus, select:focus {
   min-width: 0;
 }
 
+.step-delay {
+  width: 6em;
+  flex: 0 0 auto;
+}
+
 .fs-toggle {
   display: flex;
   align-items: center;

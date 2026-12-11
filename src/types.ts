@@ -22,6 +22,7 @@ export interface PresetStep {
   action?: ObsAction;
   sceneName?: string;
   inputName?: string;
+  delayMs?: number;
 }
 
 export interface Sound {
