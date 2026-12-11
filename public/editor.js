@@ -13,6 +13,10 @@ const presetSearchInput = document.getElementById('preset-search');
 const stepsEl = document.getElementById('steps');
 const nameInput = document.getElementById('preset-name');
 const iconInput = document.getElementById('item-icon');
+const stateSourceSelect = document.getElementById('item-state-source');
+const stateRow = stateSourceSelect.closest('.state-row');
+const iconOnInput = document.getElementById('item-icon-on');
+const colorOnInput = document.getElementById('item-color-on');
 const formTitle = document.getElementById('form-title');
 const itemTypeSelect = document.getElementById('item-type');
 const itemParentSelect = document.getElementById('item-parent');
@@ -385,6 +389,14 @@ function applyItemType() {
   document.getElementById('add-step').style.display = kind === 'launcher' ? '' : 'none';
   fsPathRow.style.display = kind === 'fs-folder' ? '' : 'none';
   itemTriggerPicker.style.display = kind === 'folder' ? '' : 'none';
+  stateRow.style.display = kind === 'launcher' ? '' : 'none';
+  syncStateInputs();
+}
+
+function syncStateInputs() {
+  const off = !stateSourceSelect.value;
+  iconOnInput.disabled = off;
+  colorOnInput.disabled = off;
 }
 
 export function loadIntoForm(preset) {
@@ -398,6 +410,9 @@ export function loadIntoForm(preset) {
   itemTypeSelect.value = preset.kind === 'folder' || preset.kind === 'fs-folder' ? preset.kind : 'launcher';
   itemParentSelect.value = preset.parentId || '';
   itemFsPathInput.value = preset.path || '';
+  stateSourceSelect.value = preset.stateSource || '';
+  iconOnInput.value = preset.iconOn || '';
+  colorOnInput.value = preset.colorOn || '#ff4d4d';
   triggerChips = (preset.triggerProcess || '')
     .split(',')
     .map((s) => s.trim())
@@ -425,6 +440,9 @@ export function newForm() {
   itemTypeSelect.value = 'launcher';
   itemParentSelect.value = state.currentFolderId || '';
   itemFsPathInput.value = '';
+  stateSourceSelect.value = '';
+  iconOnInput.value = '';
+  colorOnInput.value = '#ff4d4d';
   itemTriggerProcessInput.value = '';
   triggerChips = [];
   renderTriggerChips();
@@ -799,6 +817,7 @@ document.getElementById('add-step').onclick = () => {
 };
 
 itemTypeSelect.onchange = applyItemType;
+stateSourceSelect.onchange = syncStateInputs;
 
 document.getElementById('new-preset').onclick = newForm;
 
@@ -821,6 +840,10 @@ document.getElementById('save-preset').onclick = async () => {
     steps: kind === 'launcher' ? state.steps : [],
   };
   if (kind === 'fs-folder') data.path = itemFsPathInput.value.trim();
+  const hasState = kind === 'launcher' && stateSourceSelect.value;
+  data.stateSource = hasState ? stateSourceSelect.value : null;
+  data.iconOn = hasState ? iconOnInput.value.trim() : null;
+  data.colorOn = hasState ? colorOnInput.value : null;
   if (kind === 'widget') data.widget = editingWidget.widget;
   if (kind === 'folder') {
     data.triggerProcess = triggerChips.map((c) => c.processName).join(',') || null;

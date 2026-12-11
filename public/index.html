@@ -104,6 +104,18 @@
           </div>
           <input id="preset-name" placeholder="NOME" />
           <input id="item-icon" placeholder="Ícone (emoji opcional — Win+. abre o seletor)" maxlength="8" />
+          <div class="state-row">
+            <select id="item-state-source" aria-label="Estado do botão">
+              <option value="">Sem estado</option>
+              <option value="obs-mic">OBS: mic mudo</option>
+              <option value="obs-record">OBS: gravando</option>
+              <option value="obs-stream">OBS: ao vivo</option>
+              <option value="mic-muted">Microfone mudo (Windows)</option>
+              <option value="master-muted">Som mudo (Windows)</option>
+            </select>
+            <input id="item-icon-on" placeholder="Ícone ligado (emoji)" maxlength="8" />
+            <input id="item-color-on" type="color" value="#ff4d4d" aria-label="Cor quando ligado" />
+          </div>
           <div class="fs-path-row">
             <input id="item-fs-path" readonly aria-label="Pasta escolhida" placeholder="Nenhuma pasta escolhida" />
             <button type="button" class="btn-ghost small" id="pick-fs-path">📂 ESCOLHER PASTA</button>
