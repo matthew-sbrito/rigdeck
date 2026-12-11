@@ -268,9 +268,15 @@ function buildTile(preset, i) {
   const iconWrap = document.createElement('div');
   iconWrap.className = 'icon-wrap';
   const monogram = (preset.name || '?').trim().charAt(0).toUpperCase() || '?';
-  if (preset.icon) {
-    iconWrap.textContent = preset.icon;
+  const setFallbackText = (text) => {
+    iconWrap.querySelectorAll(':scope > :not(.icon-on)').forEach((el) => el.remove());
+    const span = document.createElement('span');
+    span.textContent = text;
+    iconWrap.appendChild(span);
     iconWrap.classList.add('fallback');
+  };
+  if (preset.icon) {
+    setFallbackText(preset.icon);
   } else {
     const iconSources = (preset.steps || [])
       .map((s) => {
@@ -319,8 +325,7 @@ function buildTile(preset, i) {
       img.src = `/api/icon/lookup?name=${encodeURIComponent(preset.name)}&target=${encodeURIComponent(primaryTarget)}`;
       img.onerror = () => {
         img.remove();
-        iconWrap.textContent = monogram;
-        iconWrap.classList.add('fallback');
+        setFallbackText(monogram);
       };
       iconWrap.appendChild(img);
     };
@@ -330,15 +335,13 @@ function buildTile(preset, i) {
       if (hasUnresolvedLaunchTarget) {
         showOnlineFallback();
       } else {
-        iconWrap.textContent = monogram;
-        iconWrap.classList.add('fallback');
+        setFallbackText(monogram);
       }
     } else if (iconSources.length === 1) {
       const source = iconSources[0];
       if (source.type === 'url') {
         const img = makeIcon(source, () => {
-          iconWrap.textContent = monogram;
-          iconWrap.classList.add('fallback');
+          setFallbackText(monogram);
         });
         iconWrap.appendChild(img);
       } else {
