@@ -10,6 +10,7 @@ import './context-menu.js';
 import './screens.js';
 import './apps.js';
 import './theme.js';
+import { preloadAudioMixer } from './audio-mixer.js';
 
 async function loadAll() {
   state.monitors = await api('/monitors');
@@ -22,7 +23,9 @@ document.addEventListener('deck:refresh', () => {
   loadAll().catch((e) => showToast(`Erro atualizando: ${e.message}`, false));
 });
 
-loadAll().catch((e) => showToast(`Erro carregando: ${e.message}`, false));
+loadAll()
+  .then(() => setTimeout(preloadAudioMixer, 1500))
+  .catch((e) => showToast(`Erro carregando: ${e.message}`, false));
 wireMediaBar();
 
 const polls = [

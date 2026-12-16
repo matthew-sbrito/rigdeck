@@ -1118,6 +1118,14 @@ function stopMeterStream() {
 }
 
 
+export function preloadAudioMixer() {
+  refreshAudioState();
+  refreshDevices();
+  refreshEq();
+  refreshVoice();
+  refreshSounds();
+}
+
 export function openAudioMixer() {
   modal.classList.add('open');
   refreshAudioState();

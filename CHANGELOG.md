@@ -51,6 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   tiles (CPU/RAM/disk/Claude) show.
 
 ### Changed
+- The sound mixer loads in the background after the deck opens, so its tabs show up right away.
 - Button editor redesigned like the Stream Deck app: keys on the left, searchable action list, properties of the selected key, autosave. Opens at `/config/` from the ⚙ button; the old CONFIG panel is gone.
 
 ### Fixed
