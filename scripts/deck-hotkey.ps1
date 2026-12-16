@@ -23,6 +23,7 @@ public static class DeckWin {
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] public static extern uint MsgWaitForMultipleObjects(uint count, IntPtr[] handles, bool waitAll, uint milliseconds, uint wakeMask);
 }
 '@
 
@@ -58,14 +59,20 @@ if (-not [DeckWin]::RegisterHotKey([IntPtr]::Zero, 1, 0x4003, 0x44)) {
     exit 1
 }
 
+$parent = Get-Process -Id $ParentPid -ErrorAction SilentlyContinue
+if (-not $parent) {
+    [DeckWin]::UnregisterHotKey([IntPtr]::Zero, 1) | Out-Null
+    exit 0
+}
+$waitHandles = [IntPtr[]]@($parent.Handle)
 $msg = New-Object 'DeckWin+MSG'
 while ($true) {
-    while ([DeckWin]::PeekMessage([ref]$msg, [IntPtr]::Zero, 0, 0, 1)) {
-        if ($msg.message -eq 0x0312) { Toggle-Deck }
-    }
-    Start-Sleep -Milliseconds 100
-    if (-not (Get-Process -Id $ParentPid -ErrorAction SilentlyContinue)) {
+    $woke = [DeckWin]::MsgWaitForMultipleObjects(1, $waitHandles, $false, [uint32]::MaxValue, 0x04FF)
+    if ($woke -ne 1) {
         [DeckWin]::UnregisterHotKey([IntPtr]::Zero, 1) | Out-Null
         exit 0
+    }
+    while ([DeckWin]::PeekMessage([ref]$msg, [IntPtr]::Zero, 0, 0, 1)) {
+        if ($msg.message -eq 0x0312) { Toggle-Deck }
     }
 }
