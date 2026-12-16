@@ -1,3 +1,4 @@
+import { getPref, setPref } from '../prefs.js';
 import { registerWidget, openWidgetPanel } from './registry.js';
 import { formatClock, elapsed, start, pause, reset, remaining, pomodoroAt, POMODORO } from './time-core.js';
 import { showToast } from '../toast.js';
@@ -11,15 +12,11 @@ const PANEL_MS = 100;
 const key = (id) => `rigdeck.widget.${id}`;
 
 function readState(id, fallback) {
-  try {
-    return JSON.parse(localStorage.getItem(key(id))) ?? fallback;
-  } catch {
-    return fallback;
-  }
+  return getPref(key(id)) ?? fallback;
 }
 
 function writeState(id, value) {
-  localStorage.setItem(key(id), JSON.stringify(value));
+  setPref(key(id), value);
 }
 
 function el(tag, className, text) {

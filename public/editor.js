@@ -1,6 +1,7 @@
 import { icon, setIcon } from './icons.js';
 import { confirmDialog } from './confirm.js';
 import { api } from './api.js';
+import { setPref } from './prefs.js';
 import { state, STAT_KEYS, saveVisibleStats } from './state.js';
 import { showToast, showActionToast } from './toast.js';
 import { refreshStatsDisplay, hasClaudeData } from './status.js';
@@ -133,7 +134,7 @@ export function renderPresetList() {
       collapseBtn.onclick = () => {
         if (collapsed) state.collapsedFolders.delete(preset.id);
         else state.collapsedFolders.add(preset.id);
-        localStorage.setItem('rigdeck-collapsed-folders', JSON.stringify([...state.collapsedFolders]));
+        setPref('rigdeck-collapsed-folders', [...state.collapsedFolders]);
         renderPresetList();
       };
     }
@@ -689,10 +690,22 @@ for (const key of STAT_KEYS) {
   checkbox.onchange = () => {
     if (checkbox.checked) state.visibleStats.add(key);
     else state.visibleStats.delete(key);
-    saveVisibleStats(state.visibleStats);
+    const hidden = saveVisibleStats(state.visibleStats);
     refreshStatsDisplay();
+    api('/stats/hidden', { method: 'POST', body: JSON.stringify({ hidden }) })
+      // a versao mudou por nossa causa: nao precisa recarregar este aparelho
+      .then(() => (state.knownVersion = null))
+      .catch((e) => showToast(`Erro salvando os stats: ${e.message}`, false));
   };
 }
+
+// o perfil chega depois: acerta as caixas com o que veio dele
+document.addEventListener('deck:stats', () => {
+  for (const key of STAT_KEYS) {
+    const checkbox = document.getElementById(`stat-toggle-${key}`);
+    if (checkbox) checkbox.checked = state.visibleStats.has(key);
+  }
+});
 
 document.getElementById('editor-close').onclick = () => editor.classList.remove('open');
 

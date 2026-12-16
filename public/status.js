@@ -1,4 +1,5 @@
 import { api } from './api.js';
+import { loadPrefs } from './prefs.js';
 import { state, STAT_KEYS, saveVisibleStats } from './state.js';
 
 const statusEl = document.getElementById('status');
@@ -6,6 +7,7 @@ const statusText = document.getElementById('status-text');
 const statsEl = document.getElementById('stats');
 
 let lastStats = null;
+let prefsRev = null;
 
 export async function pingStatus() {
   try {
@@ -20,7 +22,9 @@ export async function pingStatus() {
 
 export async function checkVersion() {
   try {
-    const { version } = await api('/version');
+    const { version, prefs } = await api('/version');
+    if (prefsRev !== null && prefs !== prefsRev) await loadPrefs();
+    prefsRev = prefs;
     if (state.knownVersion === null) {
       state.knownVersion = version;
     } else if (version !== state.knownVersion) {

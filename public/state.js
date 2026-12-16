@@ -1,9 +1,7 @@
+import { getPref } from './prefs.js';
 function loadCollapsedFolders() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem('rigdeck-collapsed-folders') || '[]'));
-  } catch {
-    return new Set();
-  }
+  const saved = getPref('rigdeck-collapsed-folders');
+  return new Set(Array.isArray(saved) ? saved : []);
 }
 
 export const STAT_KEYS = ['cpu', 'ram', 'disk', 'fps', 'claude5h', 'claudeWeek'];
@@ -20,6 +18,7 @@ function loadVisibleStats() {
 export function saveVisibleStats(visible) {
   const hidden = STAT_KEYS.filter((k) => !visible.has(k));
   localStorage.setItem('rigdeck-hidden-stats', JSON.stringify(hidden));
+  return hidden;
 }
 
 export const state = {

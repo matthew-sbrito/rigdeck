@@ -2,7 +2,9 @@ import { applyProfileTheme } from './theme.js';
 import { icon, setIcon } from './icons.js';
 import { confirmDialog } from './confirm.js';
 import { api } from './api.js';
-import { state } from './state.js';
+import { loadPrefs } from './prefs.js';
+import { state, STAT_KEYS, saveVisibleStats } from './state.js';
+import { refreshStatsDisplay } from './status.js';
 import { showToast } from './toast.js';
 
 const statusText = document.getElementById('status-text');
@@ -16,9 +18,28 @@ let data = null;
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 
+// quais stats aparecem e do perfil, igual em todos os aparelhos
+function applyProfileStats({ active, profiles }) {
+  let hidden = profiles.find((p) => p.id === active)?.hiddenStats;
+  if (!hidden) {
+    // primeira vez: guarda no perfil o que este aparelho ja escondia
+    if (profiles.some((p) => p.hiddenStats)) hidden = [];
+    else {
+      hidden = STAT_KEYS.filter((k) => !state.visibleStats.has(k));
+      if (hidden.length) api('/stats/hidden', { method: 'POST', body: JSON.stringify({ hidden }) }).catch(() => {});
+    }
+  }
+  state.visibleStats = new Set(STAT_KEYS.filter((k) => !hidden.includes(k)));
+  saveVisibleStats(state.visibleStats);
+  document.dispatchEvent(new CustomEvent('deck:stats'));
+  refreshStatsDisplay();
+}
+
 export async function loadProfiles() {
+  await loadPrefs().catch(() => {});
   data = await api('/profiles');
   applyProfileTheme(data);
+  applyProfileStats(data);
   state.profileName = data.profiles.find((p) => p.id === data.active)?.name ?? '';
   // se o status ja estiver online, mostra o nome sem esperar o proximo ping
   if (statusText.textContent.startsWith('online')) statusText.textContent = `online (${state.profileName})`;

@@ -33,13 +33,19 @@ try {
     $timeline = $session.GetTimelineProperties()
     $endSeconds = $timeline.EndTime.TotalSeconds
 
+    $position = $timeline.Position.TotalSeconds
+    if ($isPlaying -and $timeline.LastUpdatedTime.Year -gt 2000) {
+        $position += ([DateTimeOffset]::Now - $timeline.LastUpdatedTime).TotalSeconds
+        if ($endSeconds -gt 0) { $position = [math]::Min($position, $endSeconds) }
+    }
+
     Write-Output (@{
         ok = $true
         playing = $isPlaying
         title = $props.Title
         artist = $props.Artist
         app = $session.SourceAppUserModelId
-        position = [math]::Round($timeline.Position.TotalSeconds)
+        position = [math]::Round($position)
         duration = $(if ($endSeconds -gt 0) { [math]::Round($endSeconds) } else { $null })
     } | ConvertTo-Json -Compress)
 } catch {

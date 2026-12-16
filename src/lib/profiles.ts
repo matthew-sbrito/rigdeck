@@ -8,6 +8,8 @@ export interface Profile {
   id: string;
   name: string;
   theme?: string;
+  hiddenStats?: string[];
+  prefs?: Record<string, unknown>;
 }
 
 const DEFAULT_ID = 'default';
@@ -42,8 +44,8 @@ export function createProfiles(presetsFile: string) {
     },
     create(name: string, copyCurrent: boolean): Profile {
       const data = read();
-      const theme = data.profiles.find((p) => p.id === data.active)?.theme;
-      const profile = { id: randomUUID().slice(0, 8), name, theme };
+      const { theme, hiddenStats, prefs } = data.profiles.find((p) => p.id === data.active) ?? {};
+      const profile = { id: randomUUID().slice(0, 8), name, theme, hiddenStats, prefs };
       createStore<Preset>(fileFor(profile.id)).replaceAll(copyCurrent ? current().list() : []);
       write({ active: profile.id, profiles: [...data.profiles, profile] });
       return profile;
@@ -52,6 +54,19 @@ export function createProfiles(presetsFile: string) {
     setTheme(theme: string): void {
       const data = read();
       write({ ...data, profiles: data.profiles.map((p) => (p.id === data.active ? { ...p, theme } : p)) });
+    },
+    // o que a barra de stats esconde tambem vale pro perfil inteiro
+    setHiddenStats(hiddenStats: string[]): void {
+      const data = read();
+      write({ ...data, profiles: data.profiles.map((p) => (p.id === data.active ? { ...p, hiddenStats } : p)) });
+    },
+    prefs(): Record<string, unknown> {
+      const data = read();
+      return data.profiles.find((p) => p.id === data.active)?.prefs ?? {};
+    },
+    setPref(key: string, value: unknown): void {
+      const data = read();
+      write({ ...data, profiles: data.profiles.map((p) => (p.id === data.active ? { ...p, prefs: { ...p.prefs, [key]: value } } : p)) });
     },
     activate(id: string): boolean {
       const data = read();

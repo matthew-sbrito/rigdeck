@@ -1,3 +1,4 @@
+import { getPref, setPref } from './prefs.js';
 import { icon, setIcon } from './icons.js';
 import { api } from './api.js';
 import { state } from './state.js';
@@ -313,7 +314,7 @@ export async function browseDisk({ mode, start }) {
     useBtn.disabled = !dir;
     if (dir) {
       try {
-        localStorage.setItem(LAST_DIR_KEY, dir);
+        setPref(LAST_DIR_KEY, dir);
       } catch {
       }
     }
@@ -342,7 +343,7 @@ export async function browseDisk({ mode, start }) {
   let first = start || null;
   if (!first) {
     try {
-      first = localStorage.getItem(LAST_DIR_KEY);
+      first = getPref(LAST_DIR_KEY);
     } catch {
       first = null;
     }

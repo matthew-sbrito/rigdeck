@@ -1,3 +1,4 @@
+import { getPref, setPref } from './prefs.js';
 import { icon, setIcon } from './icons.js';
 import { api } from './api.js';
 import { showToast } from './toast.js';
@@ -836,8 +837,8 @@ async function setAppOutput(pid, btn, output) {
   }
   appOutputCache.set(pid, { promise: Promise.resolve(output.id), at: Date.now() });
   btn.textContent = output.id ? output.name : 'Padrão';
-  if (!localStorage.getItem(APP_OUTPUT_TIP_KEY)) {
-    localStorage.setItem(APP_OUTPUT_TIP_KEY, '1');
+  if (!getPref(APP_OUTPUT_TIP_KEY)) {
+    setPref(APP_OUTPUT_TIP_KEY, 1);
     showToast('Pode precisar reabrir o som do app para trocar.');
   }
 }
@@ -1151,7 +1152,7 @@ function showMixerTab(name) {
   document.querySelectorAll('.mixer-panel').forEach((panel) => {
     panel.hidden = panel.id !== `mixer-panel-${name}`;
   });
-  localStorage.setItem('rigdeck.mixerTab', name);
+  setPref('rigdeck.mixerTab', name);
 }
 
 mixerTabs.forEach((tab, i) => {
@@ -1165,7 +1166,7 @@ mixerTabs.forEach((tab, i) => {
   });
 });
 
-const savedTab = localStorage.getItem('rigdeck.mixerTab');
+const savedTab = getPref('rigdeck.mixerTab');
 showMixerTab(MIXER_TABS.includes(savedTab) ? savedTab : 'canais');
 
 document.getElementById('audio-mixer-close').onclick = closeAudioMixer;

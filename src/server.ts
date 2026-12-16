@@ -156,16 +156,39 @@ await app.register(fastifyStatic, { root: path.join(PROJECT_ROOT, 'public') });
 // o perfil ativo entra na versao pra todos os aparelhos recarregarem na troca
 // `npm run dev` (ou NODE_ENV=development) liga os atalhos de desenvolvimento na pagina
 const DEV_MODE = process.env.npm_lifecycle_event === 'dev' || process.env.NODE_ENV === 'development';
+// sobe a cada preferencia gravada: os outros aparelhos releem sem recarregar a pagina
+let prefsRev = 0;
 app.get('/api/version', async () => {
   const { active, profiles: list } = profiles.read();
-  const theme = list.find((p) => p.id === active)?.theme ?? '';
-  return { version: `${SERVER_VERSION}:${active}:${theme}`, dev: DEV_MODE };
+  const { theme = '', hiddenStats = [] } = list.find((p) => p.id === active) ?? {};
+  return { version: `${SERVER_VERSION}:${active}:${theme}:${hiddenStats.join(',')}`, dev: DEV_MODE, prefs: prefsRev };
 });
 
 app.post<{ Body: { theme?: string } }>('/api/theme', async (request, reply) => {
   const theme = String(request.body.theme ?? '');
   if (!/^[a-z-]{1,30}$/.test(theme)) return reply.code(400).send({ error: 'tema invalido' });
   profiles.setTheme(theme);
+  return { ok: true };
+});
+
+app.post<{ Body: { hidden?: unknown } }>('/api/stats/hidden', async (request, reply) => {
+  const hidden = request.body?.hidden;
+  if (!Array.isArray(hidden) || hidden.length > 20 || !hidden.every((k) => typeof k === 'string' && /^[a-zA-Z0-9]{1,20}$/.test(k))) {
+    return reply.code(400).send({ error: 'lista invalida' });
+  }
+  profiles.setHiddenStats(hidden);
+  return { ok: true };
+});
+
+app.get('/api/prefs', async () => ({ prefs: profiles.prefs() }));
+
+app.put<{ Body: { key?: string; value?: unknown } }>('/api/prefs', async (request, reply) => {
+  const { key, value } = request.body ?? {};
+  if (typeof key !== 'string' || !/^[\w.-]{1,100}$/.test(key) || value === undefined || JSON.stringify(value).length > 20000) {
+    return reply.code(400).send({ error: 'preferencia invalida' });
+  }
+  profiles.setPref(key, value);
+  prefsRev++;
   return { ok: true };
 });
 
@@ -906,6 +929,19 @@ app.post<{ Params: { id: string } }>('/api/presets/:id/kill', async (request, re
 });
 
 const MEDIA_ACTIONS = ['PLAY_PAUSE', 'NEXT', 'PREV', 'VOLUME_UP', 'VOLUME_DOWN', 'MUTE'];
+app.post<{ Body: { position?: number } }>('/api/media/seek', async (request, reply) => {
+  const position = Number(request.body?.position);
+  if (!Number.isFinite(position) || position < 0) return reply.code(400).send({ error: 'posicao invalida' });
+  try {
+    const result = JSON.parse(await runPsScript('fast', 'seek-media.ps1', { Position: Math.round(position) }, 10000));
+    if (!result.ok) return reply.code(409).send({ error: result.error });
+    return result;
+  } catch (e) {
+    logError('POST /api/media/seek failed:', (e as Error).message);
+    return reply.code(500).send({ error: (e as Error).message });
+  }
+});
+
 app.post<{ Params: { action: string } }>('/api/media/:action', async (request, reply) => {
   const action = request.params.action.toUpperCase();
   if (!MEDIA_ACTIONS.includes(action)) return reply.code(400).send({ error: 'acao invalida' });

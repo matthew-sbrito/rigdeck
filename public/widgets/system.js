@@ -1,3 +1,4 @@
+import { getPref, setPref } from '../prefs.js';
 import { clockText } from './clock-core.js';
 import { icon, setIcon } from '../icons.js';
 import { registerWidget, refreshWidgetTiles } from './registry.js';
@@ -95,7 +96,7 @@ function askCity(current) {
   input.type = 'text';
   input.placeholder = 'Ex: São Paulo';
   input.setAttribute('aria-label', 'Cidade');
-  input.value = current || localStorage.getItem(CITY_KEY) || '';
+  input.value = current || getPref(CITY_KEY) || '';
   const cancel = el('button', 'btn-ghost', 'CANCELAR');
   cancel.type = 'button';
   cancel.onclick = () => modal.finish(null);
@@ -103,7 +104,7 @@ function askCity(current) {
   ok.type = 'button';
   const submit = () => {
     const city = chosen ?? input.value.trim();
-    if (city) localStorage.setItem(CITY_KEY, city);
+    if (city) setPref(CITY_KEY, city);
     modal.finish(city || null);
   };
   ok.onclick = submit;
@@ -297,7 +298,7 @@ function openWeatherPanel(host, preset) {
       const widget = { ...preset.widget, options: { ...preset.widget.options, city: next } };
       await api(`/presets/${preset.id}`, { method: 'PUT', body: JSON.stringify({ widget }) });
       preset.widget = widget;
-      localStorage.setItem(CITY_KEY, next);
+      setPref(CITY_KEY, next);
       refreshWidgetTiles();
       host.replaceChildren();
       openWeatherPanel(host, preset);
@@ -398,21 +399,108 @@ function coverImg(className) {
   return img;
 }
 
+const mmss = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+// posicao atual: a ultima lida mais o tempo que passou desde a leitura
+function musicTime(np) {
+  if (!np?.title || !(np.duration > 0)) return null;
+  np.at ??= Date.now();
+  const position = Math.min(np.duration, np.position + (np.playing ? (Date.now() - np.at) / 1000 : 0));
+  return { ratio: position / np.duration, position: mmss(position), duration: mmss(np.duration) };
+}
+
+// clicar na barra pula pra aquele ponto; devolve o np ja na posicao nova
+async function seek(np, ratio) {
+  if (!musicTime(np)) return;
+  np.position = ratio * np.duration;
+  np.at = Date.now();
+  try {
+    await api('/media/seek', { method: 'POST', body: JSON.stringify({ position: Math.round(np.position) }) });
+  } catch (e) {
+    showToast(`Erro: ${e.message}`, false);
+  }
+}
+
+function progressBar(current) {
+  const box = el('span', 'music-time');
+  const bar = el('span', 'music-progress');
+  bar.append(el('span', 'music-progress-fill'));
+  box.append(el('span', 'music-position'), bar, el('span', 'music-duration'));
+  for (const type of ['pointerdown', 'mousedown', 'touchstart']) {
+    bar.addEventListener(type, (e) => e.stopPropagation(), { passive: true });
+  }
+  bar.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = bar.getBoundingClientRect();
+    seek(current(), Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)));
+  });
+  return box;
+}
+
+function paintProgress(box, np) {
+  const time = musicTime(np);
+  box.style.visibility = time ? '' : 'hidden';
+  if (!time) return;
+  setText(box.children[0], time.position);
+  box.children[1].firstElementChild.style.width = `${time.ratio * 100}%`;
+  setText(box.children[2], time.duration);
+}
+
+// botoes dentro do tile: o toque neles nao pode abrir o painel nem arrastar o tile
+function tileControls(face) {
+  const controls = el('span', 'music-controls');
+  for (const [action, name, label] of [['PREV', 'skip-back', 'Faixa anterior'], ['PLAY_PAUSE', 'play', 'Play/Pause'], ['NEXT', 'skip-forward', 'Próxima faixa']]) {
+    const button = setIcon(el('span', 'music-control'), name);
+    button.setAttribute('role', 'button');
+    button.setAttribute('aria-label', label);
+    for (const type of ['pointerdown', 'mousedown', 'touchstart']) {
+      button.addEventListener(type, (e) => e.stopPropagation(), { passive: true });
+    }
+    button.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        await api(`/media/${action}`, { method: 'POST' });
+        setTimeout(() => api('/media/now-playing').then((np) => paintMusic(face, np), () => {}), 300);
+      } catch (err) {
+        showToast(`Erro: ${err.message}`, false);
+      }
+    });
+    controls.append(button);
+  }
+  return controls;
+}
+
 function paintMusic(face, np) {
-  if (!face.firstElementChild) face.append(coverImg('music-tile-cover'), el('span', 'music-tile-title'));
-  const [img, title] = face.children;
+  if (!face.firstElementChild) {
+    face.append(coverImg('music-tile-cover'), el('span', 'music-tile-title'), el('span', 'music-tile-artist'), progressBar(() => face.np), tileControls(face));
+  }
+  const [img, title, artist, progress, controls] = face.children;
+  face.np = np;
   setCover(img, np);
   setText(title, np?.title || 'Nada tocando');
+  setText(artist, np?.title ? (np.artist ?? '') : '');
+  paintProgress(progress, np);
+  const playing = String(!!np?.playing);
+  if (controls.dataset.playing !== playing) {
+    controls.dataset.playing = playing;
+    setIcon(controls.children[1], np?.playing ? 'pause' : 'play');
+  }
 }
+
+// o tempo anda sozinho entre uma leitura e outra
+setInterval(() => {
+  if (document.hidden) return;
+  for (const face of tileFaces('music')) {
+    if (face.np) paintProgress(face.children[3], face.np);
+  }
+}, 1000);
 
 function openMusicPanel(host) {
   host.classList.add('widget-col');
   const cover = coverImg('music-cover');
   const title = el('div', 'music-panel-title');
   const artist = el('div', 'widget-sub');
-  const fill = el('span', 'music-progress-fill');
-  const progress = el('div', 'music-progress');
-  progress.append(fill);
+  const progress = progressBar(() => np);
   const prev = setIcon(el('button', 'btn-ghost icon-only'), 'skip-back');
   prev.type = 'button';
   prev.setAttribute('aria-label', 'Faixa anterior');
@@ -427,23 +515,19 @@ function openMusicPanel(host) {
   host.append(cover, title, artist, progress, controls);
 
   let np = null;
-  let polledAt = 0;
   let raf = 0;
 
-  const position = () => np.position + (np.playing ? (Date.now() - polledAt) / 1000 : 0);
-
   const frame = () => {
-    const ratio = np?.duration > 0 ? Math.min(1, position() / np.duration) : 0;
-    fill.style.width = `${ratio * 100}%`;
+    paintProgress(progress, np);
     raf = requestAnimationFrame(frame);
   };
 
   const paint = (data) => {
     np = data;
-    polledAt = Date.now();
     setCover(cover, np);
     setText(title, np?.title || 'Nada tocando');
     setText(artist, np?.title ? (np.artist ?? '') : '');
+    setIcon(toggle, np?.playing ? 'pause' : 'play');
   };
   const refresh = () => {
     if (document.hidden) return;
