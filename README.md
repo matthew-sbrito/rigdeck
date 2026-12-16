@@ -133,6 +133,7 @@ can be tested in isolation.
   5h/weekly usage percentage (account-wide, so it stays current even when
   usage happens on another machine). Pick which tiles show from the CONFIG
   panel.
+- **Button editor.** Redesigned like the Stream Deck app: keys on the left, searchable action list, properties of the selected key, autosave. Opens at `/config/` from the ⚙ button.
 - **Icon editor and live icons.** Upload your own image for a button, pick a
   background color, move the title to the top or hide it, and show a live
   value on the face (CPU, RAM, free disk or the clock).

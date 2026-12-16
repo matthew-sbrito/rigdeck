@@ -162,7 +162,17 @@ async function load() {
   ui.presets = await api('/presets');
   try { ui.monitors = await api('/monitors'); } catch (e) { ui.monitors = []; }
   try { ui.obsScenes = await api('/obs/scenes'); } catch (e) { ui.obsScenes = []; }
+  const params = new URLSearchParams(location.search);
+  const linked = ui.presets.find((p) => p.id === params.get('id'));
+  if (linked) {
+    ui.folderId = linked.parentId || null;
+    ui.selectedId = linked.id;
+  }
+  const folder = ui.presets.find((p) => p.id === params.get('folder'));
+  if (folder) ui.folderId = folder.id;
+  history.replaceState(null, '', location.pathname);
   draw();
+  if (params.get('add') === '1') openActions();
   api('/programs').then((list) => (state.programs = list)).catch(() => {});
 }
 

@@ -19,14 +19,15 @@ function applyTheme(id) {
     getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
 }
 
-for (const t of THEMES) select.add(new Option(t.label, t.id));
-
 const stored = localStorage.getItem(KEY);
 const current = THEMES.some((t) => t.id === stored) ? stored : 'padrao';
-select.value = current;
 applyTheme(current);
 
-select.addEventListener('change', () => {
-  localStorage.setItem(KEY, select.value);
-  applyTheme(select.value);
-});
+if (select) {
+  for (const t of THEMES) select.add(new Option(t.label, t.id));
+  select.value = current;
+  select.addEventListener('change', () => {
+    localStorage.setItem(KEY, select.value);
+    applyTheme(select.value);
+  });
+}

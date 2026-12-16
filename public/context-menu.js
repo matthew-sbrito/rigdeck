@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { state } from './state.js';
 import { showToast } from './toast.js';
-import { addProgramsFlow, addFsFolderFlow, openEditorFor, createMany } from './editor.js';
+import { addProgramsFlow, addFsFolderFlow, createMany } from './editor.js';
 
 let menuEl = null;
 
@@ -21,13 +21,13 @@ function itemsFor(tile) {
       ['＋ Adicionar programas…', addProgramsFlow],
       ['📂 Adicionar pasta do disco…', addFsFolderFlow],
       ['📁 Nova pasta', newFolder],
-      ['✎ Novo atalho (editor)', () => openEditorFor(null)],
+      ['✎ Novo atalho (editor)', () => { location.href = '/config/?add=1' + (state.currentFolderId ? '&folder=' + state.currentFolderId : ''); }],
     ];
   }
   const isFolder = preset.kind === 'folder';
   return [
     [isFolder ? '↳ Abrir' : '▶ Executar', () => tile.click()],
-    ['✎ Editar…', () => openEditorFor(preset)],
+    ['✎ Editar…', () => { location.href = '/config/?id=' + preset.id; }],
     [preset.pinned ? '☆ Desafixar' : '★ Fixar na primeira página', () => api(`/presets/${preset.id}`, { method: 'PUT', body: JSON.stringify({ pinned: !preset.pinned }) }).then(refresh)],
     ['⧉ Duplicar', () => duplicate(preset)],
     'sep',
@@ -62,7 +62,7 @@ async function newFolder() {
   await createMany([{ name: 'Nova pasta', kind: 'folder', steps: [] }]);
   setTimeout(() => {
     const folder = state.presets.find((p) => p.kind === 'folder' && p.name === 'Nova pasta' && (p.parentId || null) === state.currentFolderId);
-    if (folder) openEditorFor(folder);
+    if (folder) location.href = '/config/?id=' + folder.id;
   }, 400);
 }
 
@@ -101,7 +101,7 @@ function show(x, y, items) {
 
 document.addEventListener('contextmenu', (e) => {
   const t = e.target;
-  if (t.closest('#editor, #audio-mixer, .picker-overlay, input, textarea, select, header, footer, #stats')) return;
+  if (t.closest('#audio-mixer, .picker-overlay, input, textarea, select, header, footer, #stats')) return;
   const tile = t.closest('.tile');
   if (tile && !tile.dataset.presetId) {
     e.preventDefault();

@@ -133,6 +133,7 @@ cada uma isolada.
   de uso da sessão (5h e semanal) do Claude Code. É por conta, então fica
   atualizado mesmo quando o uso é em outra máquina. Escolhe quais tiles
   aparecem no painel CONFIG.
+- **Editor de botões.** Editor de botões no estilo do app do Stream Deck: teclas, lista de ações com busca e propriedades da tecla escolhida, salvando sozinho. Abre em `/config/` pelo botão ⚙.
 - **Editor de ícone e ícone ao vivo.** Suba uma imagem sua para o botão,
   escolha a cor de fundo, mude o título para cima ou esconda, e mostre um
   valor ao vivo na face (CPU, RAM, disco livre ou relógio).

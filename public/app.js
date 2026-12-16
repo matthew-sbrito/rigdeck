@@ -2,7 +2,6 @@ import { api } from './api.js';
 import { state } from './state.js';
 import { showToast } from './toast.js';
 import { renderGrid, pollRunning, setTileStates } from './grid.js';
-import { renderPresetList, renderProgramsList, renderObsScenesList, newForm } from './editor.js';
 import { pingStatus, checkVersion, pollStats } from './status.js';
 import { wireMediaBar } from './media-bar.js';
 import { pollActiveWindow } from './autoswitch.js';
@@ -16,16 +15,7 @@ async function loadAll() {
   state.monitors = await api('/monitors');
   state.presets = await api('/presets');
   renderGrid();
-  renderPresetList();
-  if (!state.editingId) newForm();
-  api('/programs').then((list) => {
-    state.programs = list;
-    renderProgramsList();
-  }).catch(() => {});
-  api('/obs/scenes').then((scenes) => {
-    state.obsScenes = scenes;
-    renderObsScenesList();
-  }).catch(() => {});
+  api('/programs').then((list) => (state.programs = list)).catch(() => {});
 }
 
 document.addEventListener('deck:refresh', () => {

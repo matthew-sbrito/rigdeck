@@ -50,6 +50,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A "Barra de status" picker in the CONFIG panel to choose which stat
   tiles (CPU/RAM/disk/Claude) show.
 
+### Changed
+- Button editor redesigned like the Stream Deck app: keys on the left, searchable action list, properties of the selected key, autosave. Opens at `/config/` from the ⚙ button; the old CONFIG panel is gone.
+
 ### Fixed
 - Stat tile visibility no longer gets permanently stuck hidden by a stale
   localStorage whitelist — now stores hidden tiles instead of shown ones,

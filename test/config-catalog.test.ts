@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, CATEGORIES, searchActions, describePreset, normalize } from '../public/proto/catalog.js';
+import { ACTIONS, CATEGORIES, searchActions, describePreset, normalize } from '../public/config/catalog.js';
 
 test('toda ação tem id único e categoria listada em CATEGORIES', () => {
   const ids = ACTIONS.map((action) => action.id);
