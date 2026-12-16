@@ -111,14 +111,20 @@ function buildFsFolderTile(item, i) {
   idx.textContent = String(i + 1).padStart(2, '0');
 
   const iconWrap = document.createElement('div');
-  iconWrap.className = 'icon-wrap fallback';
-  iconWrap.textContent = item.icon || '💾';
+  if (item.iconImage) {
+    iconWrap.className = 'icon-wrap';
+    iconWrap.append(customIconImg(item.iconImage));
+  } else {
+    iconWrap.className = 'icon-wrap fallback';
+    iconWrap.textContent = item.icon || '💾';
+  }
 
   const label = document.createElement('span');
   label.className = 'tile-label';
   label.textContent = item.name;
 
   btn.append(idx, iconWrap, label);
+  applyLook(btn, item);
   if (item.pinned) btn.classList.add('pinned');
   btn.onclick = () => {
     haptic(15);
@@ -537,7 +543,7 @@ export async function renderGrid() {
   if (!here.length && !currentFolder) {
     const hint = document.createElement('div');
     hint.className = 'empty-hint';
-    hint.textContent = 'Nenhum preset ainda — clique em EDITAR pra criar o primeiro.';
+    hint.textContent = 'Nenhum botão ainda. Toque em ⚙ para criar o primeiro.';
     grid.appendChild(hint);
     return;
   }

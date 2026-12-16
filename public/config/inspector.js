@@ -170,7 +170,7 @@ export function renderInspector(root, preset, ctx) {
   row3.appendChild(seg);
 
   secA.appendChild(row3);
-  root.appendChild(secA);
+  if (preset.kind !== 'widget') root.appendChild(secA);
 
   const secB = document.createElement('div');
   secB.className = 'pe-section';
