@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { state } from './state.js';
 import { showToast } from './toast.js';
-import { addProgramsFlow, addFsFolderFlow, createMany } from './editor.js';
+import { createMany } from './editor.js';
 
 let menuEl = null;
 
@@ -18,10 +18,7 @@ function itemsFor(tile) {
   const preset = tile && state.presets.find((p) => p.id === tile.dataset.presetId);
   if (!preset) {
     return [
-      ['＋ Adicionar programas…', addProgramsFlow],
-      ['📂 Adicionar pasta do disco…', addFsFolderFlow],
-      ['📁 Nova pasta', newFolder],
-      ['✎ Novo atalho (editor)', () => { location.href = '/config/?add=1' + (state.currentFolderId ? '&folder=' + state.currentFolderId : ''); }],
+      ['＋ Adicionar botão…', () => { location.href = '/config/?add=1' + (state.currentFolderId ? '&folder=' + state.currentFolderId : ''); }],
     ];
   }
   const isFolder = preset.kind === 'folder';
@@ -56,14 +53,6 @@ async function remove(preset) {
 async function duplicate(preset) {
   const { id: _id, ...copy } = preset;
   await createMany([{ ...copy, name: `${preset.name} (cópia)`, pinned: false }]);
-}
-
-async function newFolder() {
-  await createMany([{ name: 'Nova pasta', kind: 'folder', steps: [] }]);
-  setTimeout(() => {
-    const folder = state.presets.find((p) => p.kind === 'folder' && p.name === 'Nova pasta' && (p.parentId || null) === state.currentFolderId);
-    if (folder) location.href = '/config/?id=' + folder.id;
-  }, 400);
 }
 
 function show(x, y, items) {

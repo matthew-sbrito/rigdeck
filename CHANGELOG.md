@@ -51,6 +51,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   tiles (CPU/RAM/disk/Claude) show.
 
 ### Changed
+- Buttons are added only in the editor. The deck's right-click menu now has a single "Adicionar botão…" entry, and the editor's "Programa ou jogo" lets you pick several programs at once and uses the native Windows folder dialog on the PC.
 - The sound mixer loads in the background after the deck opens, so its tabs show up right away.
 - Button editor redesigned like the Stream Deck app: keys on the left, searchable action list, properties of the selected key, autosave. Opens at `/config/` from the ⚙ button; the old CONFIG panel is gone.
 
