@@ -22,11 +22,6 @@
 body {
   margin: 0;
   min-height: 100vh;
-  /* dvh acompanha a area visivel de verdade (chrome do navegador
-     escondendo/mostrando, fullscreen) -- vh sozinho as vezes fica preso
-     num valor maior que o visivel de fato, empurrando o rodape (barra de
-     midia) pra fora da tela, precisando arrastar pra ver. Navegador sem
-     suporte a dvh ignora essa linha e fica so com o vh de cima. */
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -716,8 +711,6 @@ input:focus, select:focus {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Header/stats compactos sempre que a tela for estreita OU baixa --
-   evita o titulo colidir com o status "ONLINE" em telas pequenas. */
 @media (max-width: 480px), (max-height: 430px) {
   header { padding: 10px 16px; gap: 8px; flex-wrap: wrap; }
   header h1 { font-size: 16px; }
@@ -727,26 +720,14 @@ input:focus, select:focus {
   .btn-ghost { padding: 6px 10px; font-size: 10px; }
   .stats { padding: 4px 16px; gap: 14px; }
   .stat-mini-bar { width: 40px; }
-  /* Texto do disco varia de tamanho conforme o valor (GB livre muda),
-     reflow disso e o suspeito do scroll do grid derivar sozinho no
-     celular -- disco e o stat menos util na tela pequena, tira ele. */
   .stat-mini.disk { display: none; }
   .editor-inner { padding: 16px; }
   .media-bar { padding: 6px 16px; gap: 6px; }
   .media-btn { width: 32px; height: 32px; font-size: 13px; }
-  /* Fader mais curto em tela baixa (celular deitado) -- senao a coluna do
-     canal (icone+label+fader+val+mute) nao cabe na altura disponivel sem
-     rolar demais. Largura do fader/botao de mute nao encolhe -- area de
-     toque continua prioridade mesmo com tela pequena. */
   .fader-row, .fader-wrap, .audio-meter { height: 130px; }
   .audio-slider.vertical { width: 130px; }
 }
 
-/* Tela pequena (estreita OU baixa): no maximo 4 botoes por vez, numa
-   "bandeja" que arrasta pro lado -- igual pagina de icones de celular.
-   Tamanho quadrado fixo (nao esticado) -- cabe com folga nas duas
-   orientacoes ate o limite dos breakpoints, entao nao precisa de regra
-   separada por largura/altura. */
 @media (max-width: 480px), (max-height: 430px) {
   #grid {
     display: flex;
@@ -814,23 +795,10 @@ input:focus, select:focus {
   .dot.active { background: var(--accent); }
 }
 
-/* Celular na vertical (largura estreita mas altura sobrando, nao entra no
-   max-height:430px acima) -- a linha unica de 4 icones la em cima deixa
-   a tela com espaco morto embaixo. Aqui a pagina vira grade 2x2 e usa a
-   altura disponivel em vez de empilhar tudo no topo. Continua paginado
-   (max 4 por tela, arrasta pro lado pro resto) -- scroll vertical dentro
-   do grid foi tentado e furou: flex:1 sem conteudo caber empurra a barra
-   de midia pra fora da tela, exigindo rolar a pagina inteira pra ve-la.
-   Paginacao mantem o rodape sempre visivel. So pega telas estreitas E
-   altas -- landscape/tela baixa mantem a 1 linha de cima. */
 @media (max-width: 480px) and (min-height: 431px) {
   #grid {
     flex: 1;
     align-items: center;
-    /* padding fica na pagina, nao no container -- com padding aqui o
-       scroll-snap calcula o snapport ignorando essa faixa e o scrollLeft
-       "start" da pagina 1 sobra num valor != 0, vazando um pedaco da
-       pagina 2 na borda. */
     padding: 0;
   }
 
@@ -849,8 +817,6 @@ input:focus, select:focus {
   .tile-label { font-size: 12px; }
 }
 
-/* --- Now playing (header) -- escondido em telas estreitas, celular vertical
-   nao tem folga nenhuma ai, entao so aparece a partir do breakpoint largo. */
 .now-playing {
   display: none;
   align-items: center;
@@ -895,9 +861,6 @@ input:focus, select:focus {
 
 
 
-/* --- Mixer de audio --------------------------------------------------------
-   Linha horizontal -- so usada pelo EQ (graves/agudos) e pitch de voz hoje,
-   volume (master/mic/apps) virou fader vertical (ver .channel-strip abaixo). */
 .audio-row {
   display: flex;
   align-items: center;
@@ -942,8 +905,6 @@ input:focus, select:focus {
   border: none;
 }
 
-/* EQ/pitch (horizontal): trilha fina, mas com folga vertical de toque --
-   app e touch-first (celular), 4px sozinho e apertado demais pro dedo. */
 .audio-row .audio-slider {
   flex: 1;
   min-width: 0;
@@ -1011,7 +972,6 @@ input:focus, select:focus {
   text-align: center;
 }
 
-/* --- Canais verticais (master/mic/apps) -- tipo mesa de som de verdade --- */
 
 .mixer-channels {
   display: flex;
@@ -1058,13 +1018,6 @@ input:focus, select:focus {
   height: 180px;
 }
 
-/* Slider nativo horizontal girado -90deg pra virar fader vertical -- funciona
-   em qualquer navegador (Safari iOS incluso), diferente de depender de
-   `writing-mode`/`-moz-orient` (suporte inconsistente entre engines). O
-   container centraliza o elemento ja com largura/altura trocadas, sem
-   precisar de translate manual. Largura do fader (44px) e o botao de mute
-   (44x44, ver .audio-mute-btn) seguem a area minima de toque confiavel
-   recomendada pra celular (~48dp/9mm) -- 36px/30px de antes ficava apertado. */
 .fader-wrap {
   width: 44px;
   height: 180px;
@@ -1156,7 +1109,6 @@ input:focus, select:focus {
 
 .audio-add-sound input { flex: 1; min-width: 160px; }
 
-/* --- Seletor de programas / navegador de disco ----------------------------- */
 
 .picker-overlay {
   position: fixed;
@@ -1234,8 +1186,6 @@ input:focus, select:focus {
 .picker-spacer { flex: 1; }
 .btn-solid:disabled, .btn-ghost:disabled { opacity: 0.4; cursor: default; }
 
-/* Celular: 16px evita o zoom automatico do iOS ao focar o campo; linhas com
-   alvo de toque >= 44px; no modo paisagem baixo o modal ocupa a tela toda. */
 @media (max-width: 480px), (max-height: 430px) {
   .picker-overlay { padding: 8px; }
   .picker-search, .picker-path { font-size: 16px; }
@@ -1244,7 +1194,6 @@ input:focus, select:focus {
   .picker-list { min-height: 120px; }
 }
 
-/* --- Menu de contexto do deck ---------------------------------------------- */
 .ctx-menu {
   position: fixed;
   z-index: 90;

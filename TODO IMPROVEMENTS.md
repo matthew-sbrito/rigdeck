@@ -109,6 +109,46 @@
 - **Risk:** Must not overwrite a name the user typed; only replace the exact default.
 - **Effort:** Low
 
+### House rules: comments left in server code and scripts
+- **Category:** Refactor
+- **Flagged by:** Dev Pleno (house-rules: zero comments)
+- **Source:** `grep` on 2026-12-16
+- **What:** Remove the ~39 comments in `src/` (mostly `src/lib/stats.ts`) and the ~170 `#` lines in `scripts/*.ps1`. The front end (`public/`) is already clean.
+- **Where:** `src/lib/*.ts`, `scripts/*.ps1`
+- **Why:** House rule. Mechanical work, a good fit for legwork.
+- **Risk:** `.ps1` files embed C# in here-strings with `//`, and PowerShell has `#Requires` and `<# #>`; a blind regex can break them. Run the scripts' tests after.
+- **Effort:** Low
+
+### House rules: UI without a framework
+- **Category:** Refactor
+- **Flagged by:** Arquiteto (house-rules: always a framework, never manual DOM)
+- **Source:** whole `public/` is vanilla `document.createElement`
+- **What:** Move the deck and the editor to a framework (the owner's web stack is React 19 + Vite 8).
+- **Where:** `public/**`
+- **Why:** House rule; the editor alone has ~1.7k lines of manual DOM.
+- **Risk:** Large rewrite and a build step for a LAN tool that works today.
+- **Effort:** High
+
+### House rules: theme colors in hex with solid borders
+- **Category:** UI-UX
+- **Flagged by:** UI (house-rules: OKLCH palette, borders with alpha)
+- **Source:** `public/style.css` theme blocks (`--edge: #2b3038` and 8 themes)
+- **What:** Rewrite the theme tokens in `oklch()` with matching lightness, and `--edge` as a translucent color.
+- **Where:** `public/style.css` (`:root` and `[data-theme=...]` blocks)
+- **Why:** House rule; translucent borders blend with every theme background.
+- **Risk:** Visual change on all 8 themes; contrast needs a check per theme.
+- **Effort:** Medium
+
+### Editor settings show Claude toggles with no Claude data
+- **Category:** UI-UX
+- **Flagged by:** UX (rule: no option that does nothing)
+- **Source:** the old CONFIG panel hid "Claude 5h" and "Claude semanal" when `/api/stats` had no `claude`; `/config/` always shows them.
+- **What:** In `public/config/main.js`, fetch `/api/stats` once and skip the two Claude toggles when `claude` is missing.
+- **Where:** `public/config/main.js` (stat toggles loop)
+- **Why:** Users without claude-hud see two toggles that never show anything.
+- **Risk:** None for the owner, who has the data.
+- **Effort:** Low
+
 ## Notes
 
 Baseline before this cycle: `npm run typecheck` clean, `npm test` 73/73 passing, `npm audit` 0 vulnerabilities. Codebase is unusually well-documented (rationale comments on nearly every non-obvious decision) and defensive already — most of the obvious "safe fix" categories (dead code, missing tests on pure functions, a11y gaps) came up empty on this pass. No safe changes were applied this cycle; everything found needed a judgment call, so it's queued above instead.

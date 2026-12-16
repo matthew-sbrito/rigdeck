@@ -2,7 +2,7 @@ import { api } from './api.js';
 import { state } from './state.js';
 import { renderGrid } from './grid.js';
 
-let lastProcess = undefined; // undefined = ainda nao rodou nenhuma vez
+let lastProcess = undefined;
 
 function matchesTrigger(triggerList, processName, path) {
   return triggerList
@@ -13,7 +13,7 @@ function matchesTrigger(triggerList, processName, path) {
 }
 
 export async function pollActiveWindow() {
-  if (state.currentFsPath) return; // nao interrompe navegacao de arquivos
+  if (state.currentFsPath) return;
 
   let processName = null;
   let path = null;
@@ -22,7 +22,7 @@ export async function pollActiveWindow() {
     processName = res.processName ? res.processName.toLowerCase() : null;
     path = res.path || null;
   } catch {
-    return; // servidor offline -- deixa como esta, pingStatus ja avisa
+    return;
   }
 
   const fingerprint = `${processName}|${path}`;

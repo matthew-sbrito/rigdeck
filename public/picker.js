@@ -85,7 +85,7 @@ function makeIcon(name, target) {
   img.onload = () => img.classList.add('loaded');
   img.onerror = () => img.remove();
   img.src = src;
-  wrap.append(img); // no DOM desde ja: loading=lazy so carrega o que esta visivel
+  wrap.append(img);
   return wrap;
 }
 

@@ -30,9 +30,7 @@ export async function checkVersion() {
     } else if (version !== state.knownVersion) {
       location.reload();
     }
-  } catch {
-    // servidor offline — deixa o pingStatus cuidar de avisar
-  }
+  } catch {}
 }
 
 function statLevel(pct) {
@@ -53,8 +51,6 @@ function statMini(label, pct, valueText, extraClass = '', stale = false) {
   return el;
 }
 
-// Sessao de 5h so tem "proxima sessao" pra mostrar se a atual ja comecou
-// (claudePercent > 0) -- em 0% o resets_at e so sobra da janela anterior.
 function claude5hLabel(claude) {
   const { claudePercent: pct, claudeResetsAt: resetsAt } = claude;
   if (!pct || !resetsAt) return 'CLAUDE 5H';
@@ -97,14 +93,3 @@ export async function pollStats() {
   }
 }
 
-// checkboxes do que mostrar vivem no painel de CONFIG (mesma engrenagem
-// dos presets) -- ver wireStatsVisibilityToggles em editor.js
-export function refreshStatsDisplay() {
-  if (lastStats) renderStats(lastStats);
-}
-
-// Usuario sem claude-hud nunca vai ter s.claude -- esconde os dois
-// checkboxes de Claude no CONFIG em vez de deixar opcao morta na tela.
-export function hasClaudeData() {
-  return !!lastStats?.claude;
-}

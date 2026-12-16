@@ -93,7 +93,7 @@ function buildFolderTile(folder, i, childCount) {
   btn.onclick = () => {
     haptic(15);
     state.currentFolderId = folder.id;
-    state.autoSwitched = false; // navegacao manual sobrepoe a troca automatica de perfil
+    state.autoSwitched = false;
     renderGrid();
   };
   return btn;
@@ -130,7 +130,7 @@ function buildFsFolderTile(item, i) {
     haptic(15);
     state.currentFolderId = item.id;
     state.currentFsPath = item.path;
-    state.autoSwitched = false; // navegacao manual sobrepoe a troca automatica de perfil
+    state.autoSwitched = false;
     renderGrid();
   };
   return btn;
@@ -293,7 +293,7 @@ function buildBackTile() {
     haptic(15);
     const current = state.presets.find((p) => p.id === state.currentFolderId);
     state.currentFolderId = current ? current.parentId || null : null;
-    state.autoSwitched = false; // navegacao manual sobrepoe a troca automatica de perfil
+    state.autoSwitched = false;
     renderGrid();
   };
   return btn;
