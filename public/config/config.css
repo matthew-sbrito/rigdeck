@@ -1,5 +1,12 @@
+html{
+  height:auto;
+  overflow:auto
+}
 body.pe{
   margin:0;
+  height:auto;
+  overflow:visible;
+  transform:none;
   min-height:100dvh;
   display:flex;
   flex-direction:column;
@@ -217,6 +224,13 @@ body.pe{
   flex:1 1 160px;
   min-width:0
 }
+.pe-row>label,.pe-row>span{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:13px;
+  color:var(--text-dim)
+}
 .pe-row input[type=color]{
   width:44px;
   height:36px;
@@ -309,7 +323,8 @@ details.pe-more summary{
 @media (max-width:900px){
   .pe-main{
     grid-template-columns:minmax(0,1fr);
-    grid-template-areas:"canvas""inspector"
+    grid-template-areas:"canvas""inspector";
+    padding-bottom:72px
   }
   .pe-keys{grid-template-columns:repeat(4,minmax(0,1fr))}
   .pe-title{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

@@ -31,6 +31,16 @@ for (const a of ACTIONS) ACTION_BY_ID.set(a.id, a);
 
 let saveTimer = null;
 const pendingPatches = new Map();
+let clientIsLocal = null;
+
+async function chooseFolder() {
+  try {
+    if (clientIsLocal === null) clientIsLocal = (await api('/client')).local;
+    if (clientIsLocal) return (await api('/fs/pick-folder', { method: 'POST', body: JSON.stringify({ start: null }) })).path;
+  } catch {
+  }
+  return browseDisk({ mode: 'folder', start: null });
+}
 
 function selectedPreset() {
   return ui.presets.find((p) => p.id === ui.selectedId);
@@ -62,34 +72,45 @@ async function save(patch) {
 async function remove() {
   const p = selectedPreset();
   if (!p) return;
-  await api('/presets/' + p.id, { method: 'DELETE' });
-  ui.presets = ui.presets.filter((x) => x.id !== p.id);
+  const gone = [p];
+  for (let i = 0; i < gone.length; i++) gone.push(...ui.presets.filter((x) => x.parentId === gone[i].id));
+  for (const x of [...gone].reverse()) await api('/presets/' + x.id, { method: 'DELETE' });
+  const ids = new Set(gone.map((x) => x.id));
+  ui.presets = ui.presets.filter((x) => !ids.has(x.id));
   ui.selectedId = null;
   draw();
-  showActionToast('"' + p.name + '" apagada.', 'Desfazer', async () => {
-    await api('/presets', { method: 'POST', body: JSON.stringify(p) });
+  const inside = gone.length > 1 ? ' (com ' + (gone.length - 1) + ' item(ns) dentro)' : '';
+  showActionToast('"' + p.name + '" apagado' + inside + '.', 'Desfazer', async () => {
+    for (const x of gone) await api('/presets', { method: 'POST', body: JSON.stringify(x) });
     await reload();
   });
 }
 
 async function addAction(action) {
-  let draft;
+  let drafts;
   if (action.needs === 'program') {
-    const r = await pickPrograms({ multi: false });
-    if (!r || !r[0]) return;
-    draft = action.create(r[0]);
+    const r = await pickPrograms({ multi: true });
+    if (!r || !r.length) return;
+    drafts = r.map((p) => action.create(p));
   } else if (action.needs === 'folder') {
-    const path = await browseDisk({ mode: 'folder', start: null });
+    const path = await chooseFolder();
     if (!path) return;
-    draft = action.create(path);
+    drafts = [action.create(path)];
   } else {
-    draft = action.create();
+    drafts = [action.create()];
   }
-  const created = await api('/presets', { method: 'POST', body: JSON.stringify({ ...draft, parentId: ui.folderId }) });
-  ui.presets.push(created);
-  ui.selectedId = created.id;
+  for (const draft of drafts) {
+    const created = await api('/presets', { method: 'POST', body: JSON.stringify({ ...draft, parentId: ui.folderId }) });
+    if (!ui.presets.some((p) => p.id === created.id)) ui.presets.push(created);
+    ui.selectedId = created.id;
+  }
   closeActions();
   draw();
+  const blank = [...inspector.querySelectorAll('.pe-step-head + .pe-row > input')].find((el) => !el.value || el.value === 'https://');
+  if (blank) {
+    blank.scrollIntoView({ block: 'center' });
+    blank.focus();
+  }
 }
 
 async function moveKey(draggedId, targetId) {
@@ -111,6 +132,7 @@ async function moveKey(draggedId, targetId) {
 async function reload() {
   ui.presets = await api('/presets');
   if (ui.selectedId && !ui.presets.find((p) => p.id === ui.selectedId)) ui.selectedId = null;
+  if (inspector.contains(document.activeElement)) return;
   draw();
 }
 
@@ -126,7 +148,7 @@ function draw() {
     save,
     remove,
     openFolder,
-    chooseFolder: () => browseDisk({ mode: 'folder', start: null }),
+    chooseFolder,
     monitors: ui.monitors,
     obsScenes: ui.obsScenes,
     pickProgram: async () => (await pickPrograms({ multi: false }))?.[0] || null
@@ -199,7 +221,9 @@ settingsDrawer.addEventListener('click', (e) => {
   if (e.target === settingsDrawer) hideSettings();
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') hideSettings();
+  if (e.key !== 'Escape') return;
+  hideSettings();
+  closeActions();
 });
 
 const statLabels = { cpu: 'CPU', ram: 'RAM', disk: 'Disco', claude5h: 'Claude 5h', claudeWeek: 'Claude semanal' };

@@ -118,7 +118,7 @@ export function renderSteps(container, steps, onChange, ctx) {
       for (let m = 0; m < ctx.monitors.length; m++) {
         const o = document.createElement('option');
         o.value = String(m);
-        o.textContent = 'Monitor ' + m + (ctx.monitors[m].primary ? ' (principal)' : '');
+        o.textContent = 'Monitor ' + (m + 1) + (ctx.monitors[m].primary ? ' (principal)' : '');
         if (m === (step.monitor || 0)) o.selected = true;
         mon.appendChild(o);
       }
@@ -135,8 +135,8 @@ export function renderSteps(container, steps, onChange, ctx) {
       row(fsLabel);
 
       const proc = document.createElement('input');
-      proc.placeholder = 'Processo (opcional)';
-      proc.setAttribute('aria-label', 'Processo (opcional)');
+      proc.placeholder = 'Processo da janela (opcional, ex.: Spotify)';
+      proc.setAttribute('aria-label', 'Processo da janela (opcional)');
       proc.value = step.processName || '';
       bind(proc, 'processName');
       row(proc);
@@ -238,7 +238,7 @@ export function renderSteps(container, steps, onChange, ctx) {
   const addRow = document.createElement('div');
   addRow.className = 'pe-row';
   const typeSel = document.createElement('select');
-  typeSel.setAttribute('aria-label', 'Tipo da nova a\u00e7\u00e3o');
+  typeSel.setAttribute('aria-label', 'Tipo do novo passo');
   for (const [value, text] of STEP_TYPES) {
     const o = document.createElement('option');
     o.value = value;
@@ -248,7 +248,7 @@ export function renderSteps(container, steps, onChange, ctx) {
   const add = document.createElement('button');
   add.type = 'button';
   add.className = 'btn-ghost small';
-  add.textContent = '+ Adicionar a\u00e7\u00e3o';
+  add.textContent = '+ Adicionar passo';
   add.addEventListener('click', () => {
     onChange([...steps, newStep(typeSel.value)]);
   });

@@ -1,6 +1,6 @@
 # TODO IMPROVEMENTS
 
-> Last updated: 2026-10-10
+> Last updated: 2026-12-16
 
 ## Pending Changes
 
@@ -69,6 +69,46 @@
 - **Risk:** Low for the tsx patch; unknown for the two major bumps until changelogs are checked.
 - **Effort:** Low (tsx) / Medium (typescript, @types/node)
 
+### Editor /config/: properties beside the keys on wide screens
+- **Category:** UI-UX
+- **Flagged by:** UX, UI, PM
+- **Source:** headless run at 1366x768; Elgato made its property inspector resizable to show more without scrolling ([release notes](https://www.softpedia.com/progChangelog/Stream-Deck-Changelog-259226.html))
+- **What:** At >= 1200px use three columns (keys | properties | actions) instead of putting the properties under the keys. Keys and the open key's properties stay on screen together.
+- **Where:** `public/config/config.css` (`.pe-main` grid areas, new `@media (min-width:1200px)`)
+- **Why:** Today the properties start at y=540, so every edit means scrolling down and back up to pick the next key, while ~400px between the columns sits empty.
+- **Risk:** Layout change; check 1024-1200px and the landscape phone rule.
+- **Effort:** Low
+
+### Editor /config/: phone shows the properties far below 15 empty slots
+- **Category:** UI-UX
+- **Flagged by:** UX, UI
+- **Source:** headless run at 500x844
+- **What:** On narrow screens (4 columns) pad the empty slots only to complete the last row (today 15 slots leave a ragged 3-slot row) and scroll the properties into view when a key is tapped, or open them as a bottom sheet like the actions list.
+- **Where:** `public/config/canvas.js` (`renderKeys` total), `public/config/main.js` (`onSelect`)
+- **Why:** Tapping a key on the phone changes nothing visible: the properties start around y=640, below the fold.
+- **Risk:** Behavior choice (scroll vs sheet); the deck page has its own per-page counts, keep both consistent.
+- **Effort:** Low
+
+### Editor /config/: reorder keys on touch
+- **Category:** UI-UX
+- **Flagged by:** QA, UX
+- **Source:** code read of `public/config/canvas.js` (native HTML5 drag and drop, which mobile browsers do not fire on touch)
+- **What:** Add "mover para a esquerda/direita" buttons in the properties head, or pointer-event drag like `public/tile-drag.js` on the deck.
+- **Where:** `public/config/inspector.js`, `public/config/main.js` (`moveKey` already exists)
+- **Why:** On the phone there is no way to change key order in the editor.
+- **Risk:** New control in the inspector; pick buttons vs drag.
+- **Effort:** Low (buttons) / Medium (drag)
+
+### Editor /config/: name new Site keys from the URL
+- **Category:** UI-UX
+- **Flagged by:** UX, PO
+- **Source:** headless run: adding "Site" creates a key named "Site" with a monogram "S"; typing the URL leaves the name as "Site"
+- **What:** When the step target changes and the key name is still the action default ("Site"), set the name from the host (`youtube.com` -> "YouTube" via a capitalized second-level domain).
+- **Where:** `public/config/step-fields.js` (target `change`), or `public/config/main.js` (`save`)
+- **Why:** Every site key today needs two edits (URL and name), and a deck full of "SITE" tiles is unreadable.
+- **Risk:** Must not overwrite a name the user typed; only replace the exact default.
+- **Effort:** Low
+
 ## Notes
 
 Baseline before this cycle: `npm run typecheck` clean, `npm test` 73/73 passing, `npm audit` 0 vulnerabilities. Codebase is unusually well-documented (rationale comments on nearly every non-obvious decision) and defensive already — most of the obvious "safe fix" categories (dead code, missing tests on pure functions, a11y gaps) came up empty on this pass. No safe changes were applied this cycle; everything found needed a judgment call, so it's queued above instead.
@@ -129,3 +169,12 @@ Pending Changes list above (all queued items are unchanged from 2026-09-12).
 
 Baseline after this pass: `npm run typecheck` clean, `npm test` 81/81 passing
 (77 + 4 new). All changes above are uncommitted per this skill's rule.
+
+### 2026-12-16 pass (3 cycles, button editor /config/ usability)
+
+Tested on a copy of the presets (server on :4399) at 1366x768, 500x844 and 844x390. Applied, uncommitted:
+- `public/config/config.css`: the deck's `html`/`body` rules in `style.css` (overflow hidden, fixed height, `transform` on body) leaked into the editor: on desktop the properties were cut off with no scroll, and with scrolling the `position:fixed` "+ Ação" button and sheets anchored to the body instead of the screen. Overridden for the editor page only. Also uniform 13px labels in rows and bottom padding so the floating button does not cover the last field.
+- `public/config/main.js`: after adding an action, focus and scroll to the step's main empty field (URL, command, sound path). `reload()` no longer redraws while focus is inside the properties (the SSE echo of the editor's own POST was wiping focus mid-edit). Deleting a folder now deletes its descendants too (before, they stayed orphaned and invisible in presets.json) and Desfazer restores the whole tree. Escape also closes the actions sheet.
+- `public/config/step-fields.js`: monitors numbered from 1, "+ Adicionar passo" instead of "+ Adicionar ação", clearer process placeholder.
+- `public/config/index.html`: favicon link (removed a 404), hint copy mentions tapping an action.
+
