@@ -50,26 +50,16 @@ reference and a base for anyone who wants to adapt it to their own setup.
 
 ## How it works
 
-```
-┌─────────────┐         HTTP (local network)     ┌──────────────────┐
-│   Phone /    │ ───────────────────────────────▶ │   Fastify API     │
-│   any        │ ◀─────────────────────────────── │   (Node + TS)      │
-│   browser    │            JSON                  └─────────┬────────┘
-└─────────────┘                                              │
-  Static PWA                                       spawns processes
-  (vanilla JS, no                                              │
-   build step)                                                 ▼
-                                                    ┌──────────────────┐
-                                                    │  PowerShell       │
-                                                    │  scripts           │
-                                                    └─────────┬────────┘
-                                                              │
-                                                   Win32 API (SetWindowPos,
-                                                   ShowWindow, SendKeys,
-                                                   EnumWindows, taskkill...)
-                                                              │
-                                                              ▼
-                                                      Real Windows windows
+```mermaid
+flowchart TD
+    A["📱 Phone or any browser<br/>static PWA, vanilla JS, no build step"]
+    B["⚙️ Fastify API<br/>Node + TypeScript"]
+    C["🖥️ PowerShell scripts"]
+    D["🪟 Real Windows windows"]
+    A -- "HTTP + JSON over the local network" --> B
+    B -. "live sync (SSE)" .-> A
+    B -- "spawns" --> C
+    C -- "Win32 API: SetWindowPos, ShowWindow,<br/>SendKeys, EnumWindows, taskkill" --> D
 ```
 
 1. **Frontend.** Plain JavaScript PWA, no framework, no build step, served

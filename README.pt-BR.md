@@ -50,26 +50,16 @@ de arquitetura e como base pra quem quiser adaptar pra própria configuração.
 
 ## Como funciona
 
-```
-┌─────────────┐         HTTP (rede local)        ┌──────────────────┐
-│  Celular /   │ ───────────────────────────────▶ │   Fastify API     │
-│  qualquer    │ ◀─────────────────────────────── │   (Node + TS)      │
-│  navegador   │            JSON                  └─────────┬────────┘
-└─────────────┘                                              │
-  PWA estática                                     spawna processos
-  (vanilla JS, sem                                            │
-   build step)                                                ▼
-                                                    ┌──────────────────┐
-                                                    │  Scripts          │
-                                                    │  PowerShell        │
-                                                    └─────────┬────────┘
-                                                              │
-                                                   Win32 API (SetWindowPos,
-                                                   ShowWindow, SendKeys,
-                                                   EnumWindows, taskkill...)
-                                                              │
-                                                              ▼
-                                                     Windows de verdade
+```mermaid
+flowchart TD
+    A["📱 Celular ou qualquer navegador<br/>PWA estática, JS puro, sem build"]
+    B["⚙️ API Fastify<br/>Node + TypeScript"]
+    C["🖥️ Scripts PowerShell"]
+    D["🪟 Janelas reais do Windows"]
+    A -- "HTTP + JSON pela rede local" --> B
+    B -. "sincronização ao vivo (SSE)" .-> A
+    B -- "inicia processos" --> C
+    C -- "Win32 API: SetWindowPos, ShowWindow,<br/>SendKeys, EnumWindows, taskkill" --> D
 ```
 
 1. **Frontend.** PWA em JavaScript puro, sem framework e sem build step,
