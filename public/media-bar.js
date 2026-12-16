@@ -16,4 +16,19 @@ export function wireMediaBar() {
   });
 
   document.getElementById('open-audio-mixer').onclick = openAudioMixer;
+
+  const shot = document.getElementById('take-screenshot');
+  shot.onclick = async () => {
+    shot.disabled = true;
+    shot.classList.add('firing');
+    try {
+      const { snip, path } = await api('/screenshot', { method: 'POST' });
+      showToast(snip ? 'Ferramenta de Captura aberta no PC.' : `Print salvo em ${path} e copiado.`);
+    } catch (e) {
+      showToast(`Erro no print: ${e.message}`, false);
+    } finally {
+      shot.disabled = false;
+      shot.classList.remove('firing');
+    }
+  };
 }

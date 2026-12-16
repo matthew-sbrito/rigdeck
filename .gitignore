@@ -1,6 +1,7 @@
 node_modules/
 dist/
 presets.json
+presets.*.json
 sounds.json
 eq-presets.json
 eq-rules.json

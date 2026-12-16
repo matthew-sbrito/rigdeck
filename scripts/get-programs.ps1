@@ -168,6 +168,14 @@ foreach ($key in $uninstallKeys) {
     }
 }
 
+# --- Apps da Microsoft Store / MSIX (ex: Teams novo, WhatsApp) ---
+# Nao tem .lnk no Menu Iniciar; o AppID deles contem "!" e abre via shell:AppsFolder
+try {
+    Get-StartApps | Where-Object { $_.AppID -match '!' } | ForEach-Object {
+        $results.Add([PSCustomObject]@{ name = $_.Name; target = "shell:AppsFolder\$($_.AppID)"; source = 'App'; category = 'app' })
+    }
+} catch {}
+
 # Dedup por nome (case-insensitive), prioridade: Epic/Steam antes do Menu Iniciar
 $ordered = @($results | Where-Object { $_.source -ne 'App' }) + @($results | Where-Object { $_.source -eq 'App' })
 $seen = @{}

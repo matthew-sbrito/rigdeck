@@ -1,0 +1,29 @@
+// janela de confirmacao no tema, no lugar do confirm() do navegador
+export function confirmDialog(message, { okLabel = 'Confirmar', danger = false } = {}) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'confirm-dialog';
+  const text = Object.assign(document.createElement('p'), { textContent: message });
+  const actions = Object.assign(document.createElement('div'), { className: 'confirm-actions' });
+  const button = (label, className, value) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label, className });
+    b.onclick = () => dialog.close(value);
+    return b;
+  };
+  const cancel = button('Cancelar', 'btn-ghost', '');
+  actions.append(cancel, button(okLabel, danger ? 'btn-solid danger' : 'btn-solid', 'ok'));
+  dialog.append(text, actions);
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close('');
+  });
+  // Esc fecha so esta janela, nao o que estiver atras
+  dialog.addEventListener('keydown', (e) => e.stopPropagation());
+  document.body.append(dialog);
+  dialog.showModal();
+  cancel.focus();
+  return new Promise((resolve) => {
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(dialog.returnValue === 'ok');
+    });
+  });
+}

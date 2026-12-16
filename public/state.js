@@ -6,7 +6,7 @@ function loadCollapsedFolders() {
   }
 }
 
-export const STAT_KEYS = ['cpu', 'ram', 'disk', 'claude5h', 'claudeWeek'];
+export const STAT_KEYS = ['cpu', 'ram', 'disk', 'fps', 'claude5h', 'claudeWeek'];
 
 function loadVisibleStats() {
   try {

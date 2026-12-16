@@ -336,7 +336,7 @@ function openPomodoroPanel(host, preset) {
 registerWidget({
   type: 'stopwatch',
   label: 'Cronômetro',
-  icon: '⏱️',
+  icon: 'timer',
   category: 'Tempo',
   description: 'Conta o tempo, com voltas',
   ...paintWidget(paintStopwatch),
@@ -349,7 +349,7 @@ registerWidget({
 registerWidget({
   type: 'timer',
   label: 'Timer',
-  icon: '⏲️',
+  icon: 'hourglass',
   category: 'Tempo',
   description: 'Contagem regressiva com alarme',
   onAdd: async () => ({ minutes: 5 }),
@@ -363,7 +363,7 @@ registerWidget({
 registerWidget({
   type: 'pomodoro',
   label: 'Pomodoro',
-  icon: '🍅',
+  icon: 'coffee',
   category: 'Tempo',
   description: 'Foco de 25 min com pausas',
   ...paintWidget(paintPomodoro),

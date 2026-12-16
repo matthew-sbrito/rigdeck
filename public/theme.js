@@ -1,3 +1,7 @@
+import { api } from './api.js';
+import { state } from './state.js';
+import { showToast } from './toast.js';
+
 export const THEMES = [
   { id: 'padrao', label: 'Padrão' },
   { id: 'aurora', label: 'Aurora' },
@@ -9,6 +13,7 @@ export const THEMES = [
   { id: 'prisma', label: 'Prisma' },
 ];
 
+// o tema fica salvo no perfil; o localStorage so evita piscar ao abrir a pagina
 const KEY = 'rigdeck.theme';
 const select = document.getElementById('theme-select');
 
@@ -21,12 +26,33 @@ function applyTheme(id) {
 
 for (const t of THEMES) select.add(new Option(t.label, t.id));
 
-const stored = localStorage.getItem(KEY);
-const current = THEMES.some((t) => t.id === stored) ? stored : 'padrao';
-select.value = current;
-applyTheme(current);
+const known = (id) => (THEMES.some((t) => t.id === id) ? id : 'padrao');
+
+function show(id) {
+  localStorage.setItem(KEY, id);
+  select.value = id;
+  applyTheme(id);
+}
+
+const save = async (theme) => {
+  await api('/theme', { method: 'POST', body: JSON.stringify({ theme }) });
+  // a versao mudou por nossa causa: nao precisa recarregar este aparelho
+  state.knownVersion = null;
+};
+
+export function applyProfileTheme({ active, profiles }) {
+  let theme = profiles.find((p) => p.id === active)?.theme;
+  // primeira vez: guarda no perfil ativo o tema que este aparelho ja usava
+  if (!theme && !profiles.some((p) => p.theme)) {
+    theme = known(localStorage.getItem(KEY));
+    if (theme !== 'padrao') save(theme).catch(() => {});
+  }
+  show(known(theme));
+}
+
+show(known(localStorage.getItem(KEY)));
 
 select.addEventListener('change', () => {
-  localStorage.setItem(KEY, select.value);
-  applyTheme(select.value);
+  show(select.value);
+  save(select.value).catch((e) => showToast(`Erro salvando o tema: ${e.message}`, false));
 });

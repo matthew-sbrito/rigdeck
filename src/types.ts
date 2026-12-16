@@ -31,7 +31,7 @@ export interface Sound {
   keybind: string | null;
 }
 
-export const WIDGET_TYPES = ['stopwatch', 'timer', 'pomodoro', 'games', 'mic', 'weather', 'network', 'music', 'cs2', 'output'];
+export const WIDGET_TYPES = ['stopwatch', 'timer', 'pomodoro', 'games', 'mic', 'weather', 'network', 'music', 'cs2', 'output', 'clock'];
 
 export interface Preset {
   id: string;
@@ -39,6 +39,11 @@ export interface Preset {
   kind?: 'folder' | 'launcher' | 'fs-folder' | 'widget';
   path?: string;
   icon?: string;
+  iconUrl?: string;
+  size?: '1x1' | '2x1' | '2x2';
+  color?: string;
+  // posicao e tamanho na grade, o mesmo em todos os aparelhos
+  layout?: { x: number; y: number; w: number; h: number };
   parentId?: string | null;
   pinned?: boolean;
   steps?: PresetStep[];

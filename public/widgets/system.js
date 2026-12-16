@@ -1,3 +1,5 @@
+import { clockText } from './clock-core.js';
+import { icon, setIcon } from '../icons.js';
 import { registerWidget, refreshWidgetTiles } from './registry.js';
 import { api } from '../api.js';
 import { showToast } from '../toast.js';
@@ -39,7 +41,7 @@ function paintMicFace(face, mic) {
   face.classList.add('widget-mic');
   face.classList.toggle('on', mic.available && !mic.muted);
   face.classList.toggle('off', mic.available && mic.muted);
-  setText(value, mic.available && mic.muted ? '🔇' : '🎙️');
+  setIcon(value, mic.available && mic.muted ? 'mic-off' : 'mic');
   setText(sub, !mic.available ? 'Sem microfone' : mic.muted ? 'Mudo' : 'Ligado');
 }
 
@@ -69,7 +71,7 @@ async function toggleMic() {
 registerWidget({
   type: 'mic',
   label: 'Microfone',
-  icon: '🎙️',
+  icon: 'mic',
   category: 'Sistema',
   description: 'Liga e desliga o mudo do microfone num toque',
   poll: {
@@ -100,7 +102,7 @@ function askCity(current) {
   const ok = el('button', 'btn-solid', current ? 'SALVAR' : 'ADICIONAR');
   ok.type = 'button';
   const submit = () => {
-    const city = input.value.trim();
+    const city = chosen ?? input.value.trim();
     if (city) localStorage.setItem(CITY_KEY, city);
     modal.finish(city || null);
   };
@@ -110,21 +112,101 @@ function askCity(current) {
     e.preventDefault();
     submit();
   };
-  modal.body.append(input);
+  const picker = el('div', 'trigger-picker');
+  const list = el('div', 'trigger-suggestions');
+  list.hidden = true;
+  picker.append(input, list);
+  let chosen = current && current.includes('@') ? current : null;
+  if (input.value.includes('@')) {
+    chosen = input.value;
+    input.value = cityName(input.value);
+  }
+  let timer;
+  let seq = 0;
+  input.oninput = () => {
+    chosen = null;
+    clearTimeout(timer);
+    const mine = ++seq;
+    timer = setTimeout(async () => {
+      const q = input.value.trim();
+      const found = q.length < 2 ? [] : await api(`/widgets/weather/cities?q=${encodeURIComponent(q)}`).catch(() => []);
+      if (mine !== seq) return;
+      list.replaceChildren(
+        ...found.map((c) => {
+          const row = el('div', 'trigger-suggestion', c.label);
+          row.onclick = () => {
+            chosen = c.value;
+            input.value = c.label;
+            list.hidden = true;
+          };
+          return row;
+        })
+      );
+      list.hidden = !found.length;
+    }, 300);
+  };
+  modal.body.append(picker);
   modal.footer.append(cancel, ok);
   input.focus();
   return modal.result;
 }
 
+const cityName = (city) => city.split('@')[0];
 const weatherPath = (city) => `/widgets/weather?city=${encodeURIComponent(city)}`;
 const weatherByCity = new Map();
 const weatherLoading = new Set();
 
+const dayName = (date) => new Date(`${date}T12:00`).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+
+function dayRows(days) {
+  return days.map((d) => {
+    const row = el('span', 'weather-day');
+    row.append(
+      el('span', '', dayName(d.date)),
+      el('span', '', weatherInfo(d.code).emoji),
+      el('span', 'weather-day-rain', `💧${d.rainChance}%`),
+      el('span', '', `${d.min}° / ${d.max}°`)
+    );
+    return row;
+  });
+}
+
 function paintWeatherTile(face, weather) {
   const { value, sub } = faceParts(face);
-  setText(sub, face.dataset.city);
+  setText(sub, cityName(face.dataset.city));
   if (!weather) return setText(value, 'Sem dados');
   setText(value, `${Math.round(weather.current.temp)}° ${weatherInfo(weather.current.code, weather.current.isDay).emoji}`);
+  // so aparece nos botoes largos e grandes (ver CSS)
+  if (!weather.details) return;
+  let extra = face.querySelector('.weather-extra');
+  if (!extra) face.append((extra = el('span', 'weather-extra')));
+  const d = weather.details;
+  // no botao grande: hoje e os proximos 3 dias; o resto aparece ao clicar
+  const today = weather.days?.[0];
+  const range = today ? `\n${today.min}° / ${today.max}°` : '';
+  const forecast = el('span', 'weather-forecast');
+  forecast.append(...dayRows((weather.days ?? []).slice(1, 4)));
+  extra.replaceChildren(
+    el('span', 'weather-now', `Sensação ${d.feelsLike}° · 💧${d.humidity}% · 💨${d.wind} km/h`),
+    el('span', 'weather-condition', `${weatherInfo(weather.current.code, weather.current.isDay).label}${range}`),
+    forecast
+  );
+}
+
+// data e hora da cidade, opcional (menu do botao direito)
+function paintWeatherClock(face, preset) {
+  let clock = face.querySelector('.weather-clock');
+  // classe em vez de :has(), que navegador de celular antigo ignora
+  face.classList.toggle('has-clock', !!preset.widget?.options?.clock);
+  if (!preset.widget?.options?.clock) return clock?.remove();
+  faceParts(face); // o relogio vem depois de temperatura e cidade
+  if (!clock) {
+    face.append((clock = el('span', 'weather-clock')));
+    clock.append(el('span', 'weather-date'), el('span', 'weather-time'));
+  }
+  const { time, date } = clockText(new Date(), weatherByCity.get(face.dataset.city)?.timezone, { numeric: true });
+  setText(clock.children[0], date);
+  setText(clock.children[1], time);
 }
 
 function paintWeatherFaces(city) {
@@ -161,7 +243,9 @@ function openWeatherPanel(host, preset) {
   const current = el('div', 'widget-big');
   const strip = el('div', 'weather-hours');
   const tomorrow = el('div', 'widget-sub');
-  host.append(current, strip, tomorrow);
+  const details = el('div', 'weather-details');
+  const days = el('div', 'weather-week');
+  host.append(current, details, strip, tomorrow, days);
 
   const show = (weather) => {
     if (!weather) {
@@ -182,6 +266,24 @@ function openWeatherPanel(host, preset) {
         return item;
       })
     );
+    const d = weather.details;
+    if (d) {
+      details.replaceChildren(
+        ...[
+          ['Sensação', `${d.feelsLike}°`],
+          ['Umidade', `${d.humidity}%`],
+          ['Vento', `${d.wind} km/h`],
+          ['Chance de chuva', `${d.rainChance}%`],
+          ['Nascer do sol', d.sunrise],
+          ['Pôr do sol', d.sunset],
+        ].map(([label, text]) => {
+          const item = el('div', 'weather-detail');
+          item.append(el('span', 'weather-hour-time', label), el('strong', '', text));
+          return item;
+        })
+      );
+      days.replaceChildren(...dayRows(weather.days));
+    }
     const next = weather.tomorrow;
     tomorrow.textContent = `Amanhã: ${Math.round(next.max)}° / ${Math.round(next.min)}° ${weatherInfo(next.code).emoji}`;
   };
@@ -199,7 +301,7 @@ function openWeatherPanel(host, preset) {
       refreshWidgetTiles();
       host.replaceChildren();
       openWeatherPanel(host, preset);
-      showToast(`Cidade trocada para ${next}.`);
+      showToast(`Cidade trocada para ${cityName(next)}.`);
     } catch (e) {
       showToast(`Erro trocando cidade: ${e.message}`, false);
     }
@@ -212,7 +314,7 @@ function openWeatherPanel(host, preset) {
 registerWidget({
   type: 'weather',
   label: 'Clima',
-  icon: '🌤️',
+  icon: 'cloud-sun',
   category: 'Dia a dia',
   description: 'Temperatura e próximas horas',
   onAdd: async () => {
@@ -231,14 +333,16 @@ registerWidget({
     face.dataset.city = city;
     if (weatherByCity.has(city)) paintWeatherTile(face, weatherByCity.get(city));
     else loadWeather(city);
+    paintWeatherClock(face, preset);
   },
+  tick: (face, preset) => paintWeatherClock(face, preset),
   openPanel: openWeatherPanel,
 });
 
 function paintNetwork(face, net) {
   const { value, sub } = faceParts(face);
-  setText(value, `↓ ${formatBps(net.downBps)}`);
-  setText(sub, `↑ ${formatBps(net.upBps)}`);
+  setIcon(value, 'arrow-down', formatBps(net.downBps));
+  setIcon(sub, 'arrow-up', formatBps(net.upBps));
 }
 
 function openNetworkPanel(host) {
@@ -249,8 +353,8 @@ function openNetworkPanel(host) {
   host.append(down, up, wifi);
 
   const show = (net) => {
-    setText(down, `↓ ${formatBps(net.downBps)}`);
-    setText(up, `↑ ${formatBps(net.upBps)}`);
+    setIcon(down, 'arrow-down', formatBps(net.downBps));
+    setIcon(up, 'arrow-up', formatBps(net.upBps));
     if (net.ssid == null) return setText(wifi, 'Cabo');
     setText(wifi, [net.ssid, net.signal != null && `${net.signal}%`].filter(Boolean).join(' · '));
   };
@@ -267,7 +371,7 @@ function openNetworkPanel(host) {
 registerWidget({
   type: 'network',
   label: 'Rede',
-  icon: '📶',
+  icon: 'wifi',
   category: 'Sistema',
   description: 'Velocidade de download e upload',
   poll: { ms: NETWORK_MS, fetch: () => api('/widgets/network') },
@@ -309,13 +413,13 @@ function openMusicPanel(host) {
   const fill = el('span', 'music-progress-fill');
   const progress = el('div', 'music-progress');
   progress.append(fill);
-  const prev = el('button', 'btn-ghost icon-only', '⏮');
+  const prev = setIcon(el('button', 'btn-ghost icon-only'), 'skip-back');
   prev.type = 'button';
   prev.setAttribute('aria-label', 'Faixa anterior');
-  const toggle = el('button', 'btn-solid icon-only', '⏯');
+  const toggle = setIcon(el('button', 'btn-solid icon-only'), 'play');
   toggle.type = 'button';
   toggle.setAttribute('aria-label', 'Play/Pause');
-  const next = el('button', 'btn-ghost icon-only', '⏭');
+  const next = setIcon(el('button', 'btn-ghost icon-only'), 'skip-forward');
   next.type = 'button';
   next.setAttribute('aria-label', 'Próxima faixa');
   const controls = el('div', 'widget-actions');
@@ -369,7 +473,7 @@ function openMusicPanel(host) {
 registerWidget({
   type: 'music',
   label: 'Música',
-  icon: '🎵',
+  icon: 'music',
   category: 'Dia a dia',
   description: 'O que está tocando, com capa',
   poll: { ms: NOW_PLAYING_MS, fetch: () => api('/media/now-playing') },
@@ -429,7 +533,7 @@ function openOutputPanel(host) {
 registerWidget({
   type: 'output',
   label: 'Saída de som',
-  icon: '🔈',
+  icon: 'volume-1',
   category: 'Sistema',
   description: 'Troca entre fone e caixa num toque',
   poll: {

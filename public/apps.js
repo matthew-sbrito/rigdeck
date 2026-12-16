@@ -1,3 +1,4 @@
+import { setIcon } from './icons.js';
 import { api } from './api.js';
 import { showToast } from './toast.js';
 
@@ -10,7 +11,7 @@ function buildIcon(app) {
   const fallback = () => {
     const span = document.createElement('span');
     span.className = 'audio-row-icon fallback';
-    span.textContent = '🪟';
+    setIcon(span, 'app-window');
     return span;
   };
   if (!app.exePath) return fallback();

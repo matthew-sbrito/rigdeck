@@ -11,6 +11,9 @@ import './context-menu.js';
 import './screens.js';
 import './apps.js';
 import './theme.js';
+import './profiles.js';
+import './links.js';
+import './qr.js';
 
 async function loadAll() {
   state.monitors = await api('/monitors');
@@ -52,6 +55,7 @@ setPolling(document.visibilityState === 'visible');
 document.addEventListener('visibilitychange', () => setPolling(document.visibilityState === 'visible'));
 
 const fullscreenBtn = document.getElementById('toggle-fullscreen');
+document.getElementById('exit-fullscreen').onclick = () => document.exitFullscreen();
 if (document.documentElement.requestFullscreen) {
   fullscreenBtn.hidden = false;
   fullscreenBtn.onclick = () => {
@@ -63,6 +67,7 @@ if (document.documentElement.requestFullscreen) {
   };
   document.addEventListener('fullscreenchange', () => {
     fullscreenBtn.classList.toggle('active', !!document.fullscreenElement);
+    document.body.classList.toggle('is-fullscreen', !!document.fullscreenElement);
   });
 }
 
@@ -86,3 +91,11 @@ playNosleepVideo();
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') playNosleepVideo();
 });
+
+// botao de recarregar, so no modo desenvolvimento
+const devReload = document.getElementById('dev-reload');
+devReload.addEventListener('click', () => location.reload());
+fetch('/api/version')
+  .then((res) => res.json())
+  .then(({ dev }) => { devReload.hidden = !dev; })
+  .catch(() => {});

@@ -1,3 +1,4 @@
+import { setIcon } from '../icons.js';
 import { registerWidget } from './registry.js';
 import { api } from '../api.js';
 import { showToast } from '../toast.js';
@@ -46,20 +47,20 @@ function bombSub(ms) {
 function paintTile(face) {
   const { value, sub } = faceParts(face);
   if (!latest?.connected) {
-    setText(value, '💣');
+    setIcon(value, 'bomb');
     setText(sub, 'Abra o CS2');
     value.classList.remove('danger');
     return;
   }
   const remaining = bombRemaining();
   if (remaining !== null) {
-    setText(value, `💣 ${formatBomb(remaining)}`);
+    setIcon(value, 'bomb', formatBomb(remaining));
     setText(sub, bombSub(remaining));
     value.classList.toggle('danger', remaining < DEFUSE_KIT_MS);
     return;
   }
   setText(value, `${latest.scoreCT ?? 0} × ${latest.scoreT ?? 0}`);
-  setText(sub, `$${latest.money ?? 0} · ❤ ${latest.health ?? 0}`);
+  setText(sub, `$${latest.money ?? 0} · HP ${latest.health ?? 0}`);
   value.classList.remove('danger');
 }
 
@@ -130,7 +131,7 @@ function openCs2Panel(host) {
 registerWidget({
   type: 'cs2',
   label: 'CS2',
-  icon: '💣',
+  icon: 'bomb',
   category: 'Jogos',
   description: 'Bomba, vida e dinheiro ao vivo',
   poll: {

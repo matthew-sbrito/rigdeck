@@ -1,6 +1,5 @@
 import { execFile } from 'node:child_process';
 import { runPsScript, type Lane } from './ps-worker.js';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from './launch.js';
@@ -11,22 +10,9 @@ import type { Monitor, Preset, PresetStep, StepResult } from '../types.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPTS_DIR = path.join(__dirname, '..', '..', 'scripts');
 const PLACE_SCRIPT = 'place-window.ps1';
-const OPEN_APP_SCRIPT = 'open-app-window.ps1';
 const CLOSE_WINDOW_SCRIPT = 'close-window.ps1';
 const SEND_KEY_SCRIPT = 'send-key.ps1';
 const PLAY_SOUND_SCRIPT = path.join(SCRIPTS_DIR, 'play-sound.ps1');
-
-const APP_BROWSER_CANDIDATES = [
-  'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe',
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
-  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-];
-
-function pickAppBrowser(): string | null {
-  return APP_BROWSER_CANDIDATES.find((p) => fs.existsSync(p)) ?? null;
-}
 
 function isUrl(target?: string): boolean {
   return /^https?:\/\//i.test(target ?? '');
@@ -83,23 +69,6 @@ function placeWindow(step: PresetStep, monitor: Monitor): Promise<StepResult> {
   };
   if (step.fullscreen) args.Fullscreen = true;
   return runPs('launch', PLACE_SCRIPT, args, 65000, `place-window.ps1 ("${step.target}", process "${processName}")`);
-}
-
-function openAppWindow(step: PresetStep, monitor: Monitor): Promise<StepResult> {
-  const browser = pickAppBrowser();
-  if (!browser) {
-    return Promise.resolve({
-      ok: false,
-      error: 'nenhum navegador Chromium encontrado pra abrir em modo app (Brave/Chrome/Edge)',
-    });
-  }
-  const args: Record<string, string | number | boolean> = {
-    BrowserExe: browser,
-    Url: step.target!,
-    X: monitor.x, Y: monitor.y, Width: monitor.width, Height: monitor.height,
-  };
-  if (step.fullscreen) args.Fullscreen = true;
-  return runPs('launch', OPEN_APP_SCRIPT, args, 35000, `open-app-window.ps1 ("${step.target}")`);
 }
 
 function closeByHwnd(hwnd: number): Promise<StepResult> {
@@ -272,9 +241,9 @@ export async function runPreset(
     const pidKey = pidKeyFor(preset.id, step);
     lastHandles.delete(pidKey); // nao deixa um handle de execucao anterior sobrar se essa falhar
     if (isUrl(step.target)) {
-      const result = await openAppWindow(step, monitor);
-      if (typeof result.hwnd === 'number') lastHandles.set(pidKey, { kind: 'hwnd', value: result.hwnd });
-      record({ step: step.target, ...result });
+      // abre no navegador padrao, numa aba normal
+      launch(step.target!);
+      record({ step: step.target, ok: true });
     } else {
       launch(step.target!);
       const result = await placeWindow(step, monitor);

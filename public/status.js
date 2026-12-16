@@ -11,7 +11,7 @@ export async function pingStatus() {
   try {
     await api('/version');
     statusEl.className = 'status online';
-    statusText.textContent = 'online';
+    statusText.textContent = state.profileName ? `online (${state.profileName})` : 'online';
   } catch {
     statusEl.className = 'status offline';
     statusText.textContent = 'offline';
@@ -64,6 +64,9 @@ function buildStatTiles(s) {
     cpu: statMini('CPU', s.cpuPercent, `${s.cpuPercent}%`),
     ram: statMini('RAM', s.ramPercent, `${s.ramUsedGB}/${s.ramTotalGB}GB`),
     disk: statMini('DISCO', s.diskPercent, `${s.diskFreeGB}GB livre`, 'disk'),
+    fps: s.game?.fps != null
+      ? statMini('FPS', 0, `${s.game.fps}`)
+      : statMini('FPS', 0, s.game?.rtss ? 'sem jogo' : 'abra o RTSS', '', true),
     claude5h: s.claude
       ? statMini(claude5hLabel(s.claude), s.claude.claudePercent, `${s.claude.claudePercent}%`, 'claude', stale)
       : null,
@@ -85,6 +88,7 @@ function renderStats(s) {
 export async function pollStats() {
   try {
     const s = await api('/stats');
+    if (state.visibleStats.has('fps')) s.game = await api('/fps').catch(() => null);
     lastStats = s;
     renderStats(s);
   } catch {

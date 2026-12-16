@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'get-icon.ps1');
+const APP_SCRIPT = path.join(__dirname, '..', '..', 'scripts', 'get-app-icon.ps1');
+export const STORE_APP = /^shell:AppsFolder\\[\w.-]+![\w.-]+$/i;
 const cache = new Map<string, Promise<Buffer | null>>();
 
 const MAX_PARALLEL = 4;
@@ -26,7 +28,7 @@ export function extractIcon(exePath: string): Promise<Buffer | null> {
   const promise = slot(() => new Promise<Buffer | null>((resolve) => {
     execFile(
       'powershell.exe',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SCRIPT, '-Path', exePath],
+      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', STORE_APP.test(exePath) ? APP_SCRIPT : SCRIPT, '-Path', exePath],
       { maxBuffer: 1024 * 1024 * 10 },
       (err, stdout) => {
         if (err || !stdout.trim()) {

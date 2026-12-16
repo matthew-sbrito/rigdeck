@@ -1,3 +1,4 @@
+import { icon, setIcon } from './icons.js';
 import { api } from './api.js';
 import { state } from './state.js';
 
@@ -6,6 +7,7 @@ export function iconSrcFor(target) {
   const steamId = target.match(/^steam:\/\/rungameid\/(\d+)/i);
   if (steamId) return `https://cdn.cloudflare.steamstatic.com/steam/apps/${steamId[1]}/header.jpg`;
   if (/^[a-zA-Z]:\\/.test(target) && !/[\\/]$/.test(target)) return `/api/icon?path=${encodeURIComponent(target)}`;
+  if (/^shell:AppsFolder\\/i.test(target)) return `/api/icon?path=${encodeURIComponent(target)}`;
   return null;
 }
 
@@ -107,13 +109,13 @@ export async function pickPrograms({ multi }) {
 
   const tabsEl = el('div', 'picker-tabs');
   const search = el('input', 'picker-search');
-  search.placeholder = '🔎 Buscar por nome ou sigla (ex: CS2)...';
+  search.placeholder = 'Buscar por nome ou sigla (ex: CS2)...';
   search.autocomplete = 'off';
   const list = el('div', 'picker-list');
   modal.body.append(tabsEl, search, list);
 
   const confirmBtn = el('button', 'btn-solid', 'ADICIONAR');
-  const browseBtn = el('button', 'btn-ghost', '📂 PROCURAR NO DISCO');
+  const browseBtn = setIcon(el('button', 'btn-ghost'), 'folder-open', 'PROCURAR NO DISCO');
   const cancelBtn = el('button', 'btn-ghost', 'CANCELAR');
   const spacer = el('span', 'picker-spacer');
   modal.footer.append(browseBtn, spacer, cancelBtn);
@@ -197,13 +199,13 @@ const LAST_DIR_KEY = 'rigdeck-last-browse-dir';
 const FILE_EXT = /\.(exe|lnk|bat|cmd|url)$/i;
 const DRIVE_ROOT = /^[A-Za-z]:\\$/;
 const QUICK_ICONS = {
-  'Área de Trabalho': '🖥️',
-  Documentos: '📄',
-  Downloads: '⬇️',
-  Imagens: '🖼️',
-  Vídeos: '🎬',
-  Música: '🎵',
-  Usuário: '👤',
+  'Área de Trabalho': 'monitor',
+  Documentos: 'file-text',
+  Downloads: 'download',
+  Imagens: 'image',
+  Vídeos: 'video',
+  Música: 'music',
+  Usuário: 'user',
 };
 
 export function parentOf(p) {
@@ -241,7 +243,7 @@ export async function browseDisk({ mode, start }) {
     isFolder ? 'Escolher pasta do disco' : 'Procurar programa no disco',
     isFolder ? 'Navegue até a pasta e toque em Escolher.' : 'Clique num .exe ou atalho para escolher.'
   );
-  const upBtn = el('button', 'btn-ghost small', '↑');
+  const upBtn = setIcon(el('button', 'btn-ghost small'), 'arrow-up');
   upBtn.title = 'Pasta acima';
   upBtn.setAttribute('aria-label', 'Pasta acima');
   const crumbs = el('nav', 'picker-crumbs');
@@ -288,7 +290,7 @@ export async function browseDisk({ mode, start }) {
       const btn = el('button', 'picker-quick-item' + (r === active ? ' active' : ''));
       btn.type = 'button';
       if (r === active) btn.setAttribute('aria-current', 'true');
-      const icon = el('span', 'picker-quick-icon', isDrive ? '💽' : QUICK_ICONS[r.name] ?? '📁');
+      const icon = setIcon(el('span', 'picker-quick-icon'), isDrive ? 'disc' : QUICK_ICONS[r.name] ?? 'folder');
       icon.setAttribute('aria-hidden', 'true');
       btn.append(icon, el('span', null, isDrive ? r.name.slice(0, 2) : r.name));
       btn.onclick = () => go(r.path);
@@ -323,7 +325,7 @@ export async function browseDisk({ mode, start }) {
     for (const e of shown) {
       const row = el('div', 'picker-row');
       row.tabIndex = 0;
-      const icon = e.isDir ? el('div', 'picker-icon fallback', '📁') : makeIcon(e.name, e.path);
+      const icon = e.isDir ? setIcon(el('div', 'picker-icon fallback'), 'folder') : makeIcon(e.name, e.path);
       row.append(icon, el('span', 'picker-name', e.name));
       const open = () => (e.isDir ? go(e.path) : modal.finish(e.path));
       row.onclick = open;

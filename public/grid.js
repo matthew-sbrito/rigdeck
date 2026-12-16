@@ -1,3 +1,6 @@
+import { pack, place, sizeOf } from './layout.js';
+import { enableTileResize, addHandles } from './tile-resize.js';
+import { icon, setIcon } from './icons.js';
 import { api } from './api.js';
 import { state } from './state.js';
 import { showToast } from './toast.js';
@@ -7,6 +10,7 @@ import './widgets/timers.js';
 import './widgets/games.js';
 import './widgets/cs2.js';
 import './widgets/system.js';
+import './widgets/clock.js';
 
 const grid = document.getElementById('grid');
 const gridDots = document.getElementById('grid-dots');
@@ -20,7 +24,6 @@ export function colorFor(key) {
   return TILE_PALETTE[h % TILE_PALETTE.length];
 }
 
-const PAGE_SIZE = 4;
 
 document.fonts?.ready?.then(() => {
   if (grid.scrollLeft > 0 && grid.scrollLeft < 100) grid.scrollLeft = 0;
@@ -43,7 +46,8 @@ function buildFolderTile(folder, i, childCount) {
 
   const iconWrap = document.createElement('div');
   iconWrap.className = 'icon-wrap fallback';
-  iconWrap.textContent = folder.icon || '📁';
+  if (folder.icon) iconWrap.textContent = folder.icon;
+  else setIcon(iconWrap, 'folder');
 
   const label = document.createElement('span');
   label.className = 'tile-label';
@@ -73,7 +77,8 @@ function buildFsFolderTile(item, i) {
 
   const iconWrap = document.createElement('div');
   iconWrap.className = 'icon-wrap fallback';
-  iconWrap.textContent = item.icon || '💾';
+  if (item.icon) iconWrap.textContent = item.icon;
+  else setIcon(iconWrap, 'hard-drive');
 
   const label = document.createElement('span');
   label.className = 'tile-label';
@@ -102,7 +107,7 @@ function buildFsBackTile() {
   btn.className = 'tile back-tile';
   const iconWrap = document.createElement('div');
   iconWrap.className = 'icon-wrap fallback';
-  iconWrap.textContent = '←';
+  setIcon(iconWrap, 'arrow-left');
   const label = document.createElement('span');
   label.className = 'tile-label';
   label.textContent = 'VOLTAR';
@@ -133,7 +138,7 @@ function buildFsDirTile(entry, i) {
 
   const iconWrap = document.createElement('div');
   iconWrap.className = 'icon-wrap fallback';
-  iconWrap.textContent = '📁';
+  setIcon(iconWrap, 'folder');
 
   const label = document.createElement('span');
   label.className = 'tile-label';
@@ -239,7 +244,7 @@ function buildBackTile() {
   btn.className = 'tile back-tile';
   const iconWrap = document.createElement('div');
   iconWrap.className = 'icon-wrap fallback';
-  iconWrap.textContent = '←';
+  setIcon(iconWrap, 'arrow-left');
   const label = document.createElement('span');
   label.className = 'tile-label';
   label.textContent = 'VOLTAR';
@@ -278,6 +283,7 @@ function buildTile(preset, i) {
         const steamId = t.match(/^steam:\/\/rungameid\/(\d+)/i);
         if (steamId) return { type: 'steam', target: steamId[1] };
         if (/^[a-zA-Z]:\\/.test(t) && !/[\\/]$/.test(t)) return { type: 'exe', target: t };
+        if (/^shell:AppsFolder\\/i.test(t)) return { type: 'exe', target: t };
         if (/^https?:\/\//i.test(t)) return { type: 'url', target: t };
         return null;
       })
@@ -302,7 +308,7 @@ function buildTile(preset, i) {
           setTimeout(onFail, 0);
           return img;
         }
-        img.src = `${url.origin}/favicon.ico`;
+        img.src = preset.iconUrl || `${url.origin}/favicon.ico`;
         img.onerror = () => {
           img.src = `https://www.google.com/s2/favicons?sz=64&domain=${encodeURIComponent(url.hostname)}`;
           img.onerror = onFail;
@@ -324,7 +330,7 @@ function buildTile(preset, i) {
       };
       iconWrap.appendChild(img);
     };
-    const hasUnresolvedLaunchTarget = (preset.steps || []).some((s) => !!s.target);
+    const hasUnresolvedLaunchTarget = (preset.steps || []).some((s) => !!s.target && !/^shell:/i.test(s.target));
 
     if (iconSources.length === 0) {
       if (hasUnresolvedLaunchTarget) {
@@ -399,37 +405,151 @@ function buildTile(preset, i) {
   return btn;
 }
 
-function paginate(tiles) {
-  const pageCount = Math.ceil(tiles.length / PAGE_SIZE) || 1;
-
-  for (let p = 0; p < pageCount; p++) {
-    const page = document.createElement('div');
-    page.className = 'grid-page';
-    tiles.slice(p * PAGE_SIZE, p * PAGE_SIZE + PAGE_SIZE).forEach((tile) => page.appendChild(tile));
-    grid.appendChild(page);
-  }
-
-  grid.scrollLeft = 0;
-
-  if (pageCount > 1) {
-    for (let p = 0; p < pageCount; p++) {
-      const dot = document.createElement('span');
-      dot.className = 'dot' + (p === 0 ? ' active' : '');
-      gridDots.appendChild(dot);
-    }
-    grid.onscroll = () => {
-      const page = Math.round(grid.scrollLeft / grid.clientWidth);
-      [...gridDots.children].forEach((d, i) => d.classList.toggle('active', i === page));
-    };
-  } else {
-    grid.onscroll = null;
+function decorateTile(tile, item) {
+  if (item.color) {
+    tile.classList.add('colored');
+    tile.style.setProperty('--tile-accent', item.color);
   }
 }
+
+// Um arranjo so por perfil, igual em todos os aparelhos: a grade tem as mesmas celulas
+// em todo lugar e, em tela menor, a pagina inteira encolhe (zoom) pra caber.
+const CELL = 140;
+const GAP = 16;
+const PAD = 12;
+const span = (n) => n * CELL + (n - 1) * GAP;
+
+// arranjos salvos antes eram um por formato de tela
+const savedLayout = (preset) => {
+  const l = preset?.layout;
+  return l?.x !== undefined ? l : l?.wide ?? l?.tall ?? l?.short;
+};
+
+let current = null;
+
+function setCell(el, { x, y, w, h }) {
+  el.style.gridColumn = `${x + 1} / span ${w}`;
+  el.style.gridRow = `${y + 1} / span ${h}`;
+}
+
+function paginate(tiles) {
+  grid.classList.add('placed');
+  const presets = new Map(state.presets.map((p) => [p.id, p]));
+  const found = tiles.map((tile, i) => {
+    const preset = presets.get(tile.dataset.presetId);
+    return { id: preset?.id ?? `_${i}`, tile, preset, saved: savedLayout(preset) };
+  });
+
+  // colunas: o que o arranjo usa; no PC, tambem o que sobrar de tela pra soltar coisas
+  const width = grid.clientWidth;
+  const height = grid.clientHeight;
+  const used = found.map((f) => (f.saved ? f.saved.x + sizeOf(f.preset, 99, 99, f.saved).w : 0));
+  const room = matchMedia('(pointer: coarse)').matches ? 3 : Math.floor((width - 2 * PAD + GAP) / (CELL + GAP));
+  const cols = Math.max(3, room, ...used);
+  // deitado, garante que pelo menos duas linhas aparecam
+  const zoom = Math.min(1, width / (span(cols) + 2 * PAD), Math.max(0.4, height / (span(2) + 2 * PAD)));
+
+  const items = found.map((f) => ({ ...f, pos: f.saved, ...sizeOf(f.preset, cols, Infinity, f.saved) }));
+  const placed = pack(items, cols);
+  const fixed = new Set(items.filter((i) => !i.preset).map((i) => i.id));
+  const mode = { cols, rows: Infinity, zoom };
+  current = { mode, items, placed, fixed, width, height };
+
+  const page = document.createElement('div');
+  page.className = 'grid-page';
+  const bottom = Math.max(0, ...[...placed.values()].map((b) => b.y + b.h));
+  const fit = Math.floor((height / zoom - 2 * PAD + GAP) / (CELL + GAP));
+  page.style.setProperty('--cols', cols);
+  page.style.setProperty('--cell', `${CELL}px`);
+  page.style.setProperty('--rows', Math.max(1, fit, bottom));
+  page.style.zoom = zoom;
+  for (const { id, tile } of items) {
+    const box = placed.get(id);
+    setCell(tile, box);
+    tile.classList.toggle('size-wide', box.w > 1 && box.h === 1);
+    tile.classList.toggle('size-big', box.w > 1 && box.h > 1);
+    if (tile.dataset.presetId) addHandles(tile);
+    page.append(tile);
+  }
+  grid.append(page);
+  grid.onscroll = null;
+}
+
+// arrastar: mostra onde o botao vai cair e grava o arranjo inteiro ao soltar
+let drop = null;
+
+const dragging = {
+  // redimensionar: w/h saem de onde o ponteiro esta, a partir do canto do botao
+  resize(tile, edge, x, y) {
+    const { mode, placed, fixed } = current;
+    const id = tile.dataset.presetId;
+    const from = placed.get(id);
+    const page = tile.closest('.grid-page');
+    const style = getComputedStyle(page);
+    const cell = (prop) => parseFloat(style[prop].split(' ')[0]) * mode.zoom;
+    const gap = GAP * mode.zoom;
+    const rect = tile.getBoundingClientRect();
+    const count = (length, size) => Math.max(1, Math.round((length + gap) / (size + gap)));
+    const w = edge.includes('e') ? Math.min(count(x - rect.left, cell('gridTemplateColumns')), mode.cols - from.x) : from.w;
+    const h = edge.includes('s') ? count(y - rect.top, cell('gridTemplateRows')) : from.h;
+    const next = place(placed, id, { x: from.x, y: from.y, w, h }, mode.cols, mode.rows, fixed);
+    drop ??= { marker: Object.assign(document.createElement('div'), { className: 'drop-marker resize' }) };
+    drop.next = next;
+    drop.marker.classList.toggle('bad', !next);
+    setCell(drop.marker, next?.get(id) ?? { x: from.x, y: from.y, w, h });
+    page.append(drop.marker);
+  },
+  start() {
+    const page = grid.querySelector('.grid-page');
+    const bottom = Math.max(...[...current.placed.values()].map((b) => b.y + b.h));
+    page.style.setProperty('--rows', Math.max(Number(page.style.getPropertyValue('--rows')), bottom + 2));
+  },
+  over(tile, left, top, x, y) {
+    const { mode, placed, fixed } = current;
+    const page = document.elementFromPoint(x, y)?.closest('.grid-page');
+    if (!page) return;
+    const rect = page.getBoundingClientRect();
+    const step = (CELL + GAP) * mode.zoom;
+    const cx = Math.round((left - rect.left - PAD * mode.zoom) / step);
+    const cy = Math.max(0, Math.round((top - rect.top - PAD * mode.zoom) / step));
+    const id = tile.dataset.presetId;
+    const size = placed.get(id);
+    const next = place(placed, id, { x: cx, y: cy, w: size.w, h: size.h }, mode.cols, mode.rows, fixed);
+    drop ??= { marker: Object.assign(document.createElement('div'), { className: 'drop-marker' }) };
+    drop.next = next;
+    drop.marker.classList.toggle('bad', !next);
+    setCell(drop.marker, next?.get(id) ?? { x: Math.max(0, Math.min(cx, mode.cols - size.w)), y: cy, w: size.w, h: size.h });
+    page.append(drop.marker);
+  },
+  async end(commit) {
+    const next = drop?.next;
+    drop?.marker.remove();
+    drop = null;
+    const { items } = current;
+    if (commit && next) {
+      try {
+        for (const { id, preset } of items) {
+          if (!preset) continue;
+          const { x, y, w, h } = next.get(id);
+          const old = preset.layout;
+          if (old && old.x === x && old.y === y && old.w === w && old.h === h) continue;
+          preset.layout = { x, y, w, h };
+          await api(`/presets/${id}`, { method: 'PUT', body: JSON.stringify({ layout: preset.layout }) });
+        }
+      } catch (e) {
+        showToast(`Erro salvando a posição: ${e.message}`, false);
+      }
+    }
+    const scroll = grid.scrollTop;
+    await renderGrid();
+    grid.scrollTop = scroll;
+  },
+};
 
 async function renderFsLevel() {
   const rootFolder = state.presets.find((p) => p.id === state.currentFolderId);
   breadcrumbEl.style.display = 'block';
-  breadcrumbEl.textContent = `💾 ${rootFolder ? rootFolder.name : ''} / ${state.currentFsPath.split(/[\\/]/).pop()}`;
+  setIcon(breadcrumbEl, 'hard-drive', `${rootFolder ? rootFolder.name : ''} / ${state.currentFsPath.split(/[\\/]/).pop()}`);
 
   let entries = [];
   try {
@@ -459,7 +579,7 @@ export async function renderGrid() {
   breadcrumbEl.innerHTML = '';
   if (currentFolder) {
     breadcrumbEl.style.display = 'block';
-    breadcrumbEl.textContent = `📁 ${currentFolder.name}`;
+    setIcon(breadcrumbEl, 'folder', currentFolder.name);
   } else {
     breadcrumbEl.style.display = 'none';
   }
@@ -479,6 +599,7 @@ export async function renderGrid() {
     if (item.kind === 'widget') return buildWidgetTile(item, i);
     return buildTile(item, i);
   });
+  tiles.forEach((tile, i) => decorateTile(tile, ordered[i]));
   if (currentFolder) tiles.unshift(buildBackTile());
 
   paginate(tiles);
@@ -559,10 +680,16 @@ async function killPresetAction(id, btn) {
   }
 }
 
-enableTileDrag(grid, {
-  getParentId: () => state.currentFolderId,
-  onReordered: (list) => {
-    if (list) state.presets = list;
-    renderGrid();
-  },
-});
+enableTileDrag(grid, dragging);
+enableTileResize(grid, dragging);
+
+// girar o celular muda quantos botoes cabem por pagina
+// a area da grade muda ao girar o celular, abrir a tela cheia ou quando as barras carregam
+let resizeTimer = null;
+new ResizeObserver(() => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (drop || !current || document.querySelector('.tile-ghost')) return;
+    if (grid.clientWidth !== current.width || grid.clientHeight !== current.height) renderGrid();
+  }, 200);
+}).observe(grid);

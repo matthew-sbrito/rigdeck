@@ -1,3 +1,5 @@
+import { icon, setIcon } from './icons.js';
+import { confirmDialog } from './confirm.js';
 import { api } from './api.js';
 import { state, STAT_KEYS, saveVisibleStats } from './state.js';
 import { showToast, showActionToast } from './toast.js';
@@ -24,6 +26,30 @@ const itemTriggerSuggestions = document.getElementById('item-trigger-suggestions
 const itemTriggerChips = document.getElementById('item-trigger-chips');
 let triggerChips = [];
 let editingWidget = null;
+
+const sizeSelect = document.getElementById('item-size');
+const swatches = document.getElementById('item-colors');
+const COLORS = ['', '#e5484d', '#f76b15', '#ffc53d', '#30a46c', '#0090ff', '#8e4ec6', '#d6409f'];
+let chosenColor = '';
+
+function setColor(color) {
+  chosenColor = color;
+  for (const b of swatches.children) b.setAttribute('aria-checked', String(b.dataset.color === color));
+}
+
+for (const color of COLORS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('role', 'radio');
+  b.dataset.color = color;
+  b.title = color ? color : 'Automática';
+  b.setAttribute('aria-label', b.title);
+  b.style.background = color || 'transparent';
+  b.textContent = color ? '' : 'A';
+  b.onclick = () => setColor(color);
+  swatches.append(b);
+}
+setColor('');
 
 function refresh() {
   document.dispatchEvent(new CustomEvent('deck:refresh'));
@@ -101,7 +127,7 @@ export function renderPresetList() {
       const collapsed = state.collapsedFolders.has(preset.id);
       collapseBtn = document.createElement('button');
       collapseBtn.className = 'icon-btn collapse-btn';
-      collapseBtn.textContent = collapsed ? '▸' : '▾';
+      setIcon(collapseBtn, collapsed ? 'chevron-right' : 'chevron-down');
       collapseBtn.title = collapsed ? 'Expandir pasta' : 'Recolher pasta';
       collapseBtn.setAttribute('aria-label', collapsed ? 'Expandir pasta' : 'Recolher pasta');
       collapseBtn.onclick = () => {
@@ -114,12 +140,14 @@ export function renderPresetList() {
 
     const label = document.createElement('span');
     label.className = 'name';
-    label.textContent = (preset.kind === 'folder' ? '📁 ' : '') + preset.name;
+    label.onclick = () => loadIntoForm(preset);
+    if (preset.kind === 'folder') setIcon(label, 'folder', preset.name);
+    else label.textContent = preset.name;
     const upBtn = document.createElement('button');
     upBtn.className = 'icon-btn';
     upBtn.title = 'Mover pra cima';
     upBtn.setAttribute('aria-label', 'Mover pra cima');
-    upBtn.textContent = '▲';
+    setIcon(upBtn, 'chevron-up');
     upBtn.onclick = async () => {
       await api(`/presets/${preset.id}/move`, { method: 'POST', body: JSON.stringify({ direction: 'up' }) });
       refresh();
@@ -128,7 +156,7 @@ export function renderPresetList() {
     downBtn.className = 'icon-btn';
     downBtn.title = 'Mover pra baixo';
     downBtn.setAttribute('aria-label', 'Mover pra baixo');
-    downBtn.textContent = '▼';
+    setIcon(downBtn, 'chevron-down');
     downBtn.onclick = async () => {
       await api(`/presets/${preset.id}/move`, { method: 'POST', body: JSON.stringify({ direction: 'down' }) });
       refresh();
@@ -137,20 +165,22 @@ export function renderPresetList() {
     pinBtn.className = 'icon-btn pin-btn' + (preset.pinned ? ' active' : '');
     pinBtn.title = 'Fixar na primeira página';
     pinBtn.setAttribute('aria-label', preset.pinned ? 'Desafixar' : 'Fixar na primeira página');
-    pinBtn.textContent = preset.pinned ? '★' : '☆';
+    setIcon(pinBtn, 'star');
     pinBtn.onclick = async () => {
       await api(`/presets/${preset.id}`, { method: 'PUT', body: JSON.stringify({ pinned: !preset.pinned }) });
       refresh();
     };
     const editBtn = document.createElement('button');
     editBtn.className = 'btn-ghost small';
-    editBtn.textContent = 'EDITAR';
+    setIcon(editBtn, 'pencil');
+    editBtn.title = 'Editar';
+    editBtn.setAttribute('aria-label', 'Editar');
     editBtn.onclick = () => loadIntoForm(preset);
     const delBtn = document.createElement('button');
     delBtn.className = 'icon-btn';
     delBtn.title = 'Apagar';
     delBtn.setAttribute('aria-label', 'Apagar');
-    delBtn.textContent = '×';
+    setIcon(delBtn, 'trash-2');
     delBtn.onclick = async () => {
       const children = state.presets.filter((p) => p.parentId === preset.id);
       const snapshot = { ...preset };
@@ -172,7 +202,7 @@ export function renderPresetList() {
         showToast(`"${preset.name}" restaurado.`);
       });
     };
-    row.append(handle, upBtn, downBtn, pinBtn, ...(collapseBtn ? [collapseBtn] : []), label, editBtn, delBtn);
+    row.append(handle, pinBtn, ...(collapseBtn ? [collapseBtn] : []), label, upBtn, downBtn, editBtn, delBtn);
     presetList.appendChild(row);
   }
   wireDragReorder();
@@ -319,7 +349,7 @@ function renderTriggerChips() {
     el.appendChild(label);
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
-    removeBtn.textContent = '×';
+    setIcon(removeBtn, 'x');
     removeBtn.setAttribute('aria-label', `Remover ${chip.label}`);
     removeBtn.onclick = () => {
       triggerChips.splice(i, 1);
@@ -393,6 +423,8 @@ export function loadIntoForm(preset) {
   formTitle.textContent = `Editando: ${preset.name}`;
   nameInput.value = preset.name;
   iconInput.value = preset.icon || '';
+  sizeSelect.value = preset.size || '1x1';
+  setColor(preset.color || '');
   state.steps = JSON.parse(JSON.stringify(preset.steps || []));
   renderParentOptions(preset.id);
   itemTypeSelect.value = preset.kind === 'folder' || preset.kind === 'fs-folder' ? preset.kind : 'launcher';
@@ -412,14 +444,18 @@ export function loadIntoForm(preset) {
   renderTriggerChips();
   applyItemType();
   renderSteps();
+  // no celular o formulario fica abaixo da lista
+  if (editor.classList.contains('open')) formTitle.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
 export function newForm() {
   state.editingId = null;
   editingWidget = null;
-  formTitle.textContent = 'Novo preset';
+  formTitle.textContent = 'Novo botão';
   nameInput.value = '';
   iconInput.value = '';
+  sizeSelect.value = '1x1';
+  setColor('');
   state.steps = [];
   renderParentOptions(null);
   itemTypeSelect.value = 'launcher';
@@ -445,10 +481,10 @@ const OBS_ACTIONS = [
   ['mic-mute', 'Mutar microfone'],
   ['mic-unmute', 'Desmutar microfone'],
   ['mic-toggle', 'Alternar mudo do microfone'],
-  ['start-record', '⏺ Iniciar gravação'],
-  ['stop-record', '⏹ Parar gravação'],
-  ['start-stream', '📡 Iniciar transmissão'],
-  ['stop-stream', '📡 Parar transmissão'],
+  ['start-record', 'Iniciar gravação'],
+  ['stop-record', 'Parar gravação'],
+  ['start-stream', 'Iniciar transmissão'],
+  ['stop-stream', 'Parar transmissão'],
 ];
 
 const OBS_MIC_ACTIONS = new Set(['mic-mute', 'mic-unmute', 'mic-toggle']);
@@ -463,12 +499,12 @@ const STEP_KEYS = [
   ['SPACE', 'Espaço'],
   ['MAXIMIZE', 'Maximizar janela (precisa do processo)'],
   ['RESTORE', 'Restaurar janela (precisa do processo)'],
-  ['PLAY_PAUSE', '⏯ Play/Pause'],
-  ['NEXT', '⏭ Próxima faixa'],
-  ['PREV', '⏮ Faixa anterior'],
-  ['VOLUME_UP', '🔊 Volume +'],
-  ['VOLUME_DOWN', '🔉 Volume -'],
-  ['MUTE', '🔇 Mudo'],
+  ['PLAY_PAUSE', 'Play/Pause'],
+  ['NEXT', 'Próxima faixa'],
+  ['PREV', 'Faixa anterior'],
+  ['VOLUME_UP', 'Volume +'],
+  ['VOLUME_DOWN', 'Volume -'],
+  ['MUTE', 'Mudo'],
 ];
 
 function renderSteps() {
@@ -496,7 +532,7 @@ function renderSteps() {
     removeBtn.className = 'icon-btn';
     removeBtn.title = 'Remover passo';
     removeBtn.setAttribute('aria-label', 'Remover passo');
-    removeBtn.textContent = '×';
+    setIcon(removeBtn, 'x');
     removeBtn.onclick = () => {
       state.steps.splice(i, 1);
       renderSteps();
@@ -614,7 +650,7 @@ function renderSteps() {
       const pickBtn = document.createElement('button');
       pickBtn.type = 'button';
       pickBtn.className = 'btn-ghost small';
-      pickBtn.textContent = '🔍';
+      setIcon(pickBtn, 'search');
       pickBtn.title = 'Escolher da lista de programas e jogos';
       pickBtn.setAttribute('aria-label', 'Escolher programa');
       pickBtn.onclick = async () => {
@@ -658,6 +694,8 @@ for (const key of STAT_KEYS) {
   };
 }
 
+document.getElementById('editor-close').onclick = () => editor.classList.remove('open');
+
 editor.addEventListener('click', (e) => {
   if (e.target === editor) editor.classList.remove('open');
 });
@@ -695,7 +733,7 @@ importFile.onchange = async () => {
     showToast('Arquivo inválido (esperado uma lista de presets).', false);
     return;
   }
-  if (!confirm(`Isso substitui TODOS os ${state.presets.length} presets atuais por ${data.length} do arquivo. Continuar?`)) return;
+  if (!(await confirmDialog(`Isso substitui TODOS os ${state.presets.length} presets atuais por ${data.length} do arquivo. Continuar?`, { okLabel: 'Substituir', danger: true }))) return;
   try {
     await api('/import', { method: 'POST', body: JSON.stringify(data) });
     state.currentFolderId = null;
@@ -801,6 +839,8 @@ document.getElementById('save-preset').onclick = async () => {
     name,
     kind,
     icon: iconInput.value.trim(),
+    size: sizeSelect.value,
+    color: chosenColor,
     parentId: itemParentSelect.value || null,
     steps: kind === 'launcher' ? state.steps : [],
   };
@@ -809,6 +849,9 @@ document.getElementById('save-preset').onclick = async () => {
   if (kind === 'folder') {
     data.triggerProcess = triggerChips.map((c) => c.processName).join(',') || null;
   }
+  // link: busca o icone nos metadados da pagina
+  const url = data.steps.find((s) => s.type === 'launch' && /^https?:\/\//i.test(s.target || ''))?.target;
+  data.iconUrl = url && !data.icon ? (await api(`/link-meta?url=${encodeURIComponent(url)}`).catch(() => ({}))).iconUrl ?? '' : '';
   try {
     if (state.editingId) {
       await api(`/presets/${state.editingId}`, { method: 'PUT', body: JSON.stringify(data) });
@@ -821,4 +864,5 @@ document.getElementById('save-preset').onclick = async () => {
   }
   newForm();
   refresh();
+  showToast(`"${name}" salvo.`);
 };

@@ -143,7 +143,7 @@ function openGamesPanel(host) {
 registerWidget({
   type: 'games',
   label: 'Jogos',
-  icon: '🎮',
+  icon: 'gamepad-2',
   category: 'Jogos',
   description: 'Todos os jogos instalados, de todas as lojas',
   poll: { ms: 60000, fetch: () => api('/widgets/games') },

@@ -23,13 +23,14 @@
   <video id="nosleep-video" src="/nosleep.mp4" muted loop playsinline aria-hidden="true"
     style="position:fixed; width:1px; height:1px; opacity:0; pointer-events:none;"></video>
 
+  <button type="button" id="exit-fullscreen" title="Minimizar" aria-label="Sair da tela cheia"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 17-5-5 5-5M4 17l5-5-5-5"/></svg></button>
   <header>
     <div class="brand">
       <span class="brand-mark">//</span>
       <h1>RIG<span>DECK</span></h1>
     </div>
     <div id="now-playing" class="now-playing">
-      <span class="now-playing-icon">♪</span>
+      <span class="now-playing-icon"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19" /><circle cx="18" cy="16" r="3" /><circle cx="6" cy="19" r="3" /></svg></span>
       <span id="now-playing-text"></span>
     </div>
     <div class="header-right">
@@ -37,8 +38,11 @@
         <span class="led"></span>
         <span id="status-text">verificando</span>
       </div>
-      <button class="btn-ghost" id="toggle-fullscreen" title="Tela cheia" aria-label="Tela cheia" hidden>⛶</button>
-      <button class="btn-ghost icon-only" id="toggle-edit" title="Configurar" aria-label="Configurar">⚙</button>
+      <button class="btn-ghost" id="toggle-fullscreen" title="Tela cheia" aria-label="Tela cheia" hidden><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button>
+      <button class="btn-ghost icon-only" id="show-profiles" title="Perfis" aria-label="Perfis"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></button>
+      <button class="btn-ghost icon-only" id="show-qr" title="Conectar celular" aria-label="Conectar celular" hidden><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg></button>
+      <button class="btn-ghost icon-only" id="dev-reload" title="Recarregar página (dev)" aria-label="Recarregar página" hidden><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg></button>
+      <button class="btn-ghost icon-only" id="toggle-edit" title="Configurar" aria-label="Configurar"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></button>
     </div>
   </header>
 
@@ -49,17 +53,18 @@
   <div id="grid-dots" class="grid-dots"></div>
 
   <footer id="media-bar" class="media-bar">
-    <button class="media-btn" data-action="PREV" title="Faixa anterior" aria-label="Faixa anterior">⏮</button>
-    <button class="media-btn" data-action="PLAY_PAUSE" title="Play/Pause" aria-label="Play/Pause">⏯</button>
-    <button class="media-btn" data-action="NEXT" title="Próxima faixa" aria-label="Próxima faixa">⏭</button>
+    <button class="media-btn" data-action="PREV" title="Faixa anterior" aria-label="Faixa anterior"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /><path d="M3 20V4" /></svg></button>
+    <button class="media-btn" data-action="PLAY_PAUSE" title="Play/Pause" aria-label="Play/Pause"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></button>
+    <button class="media-btn" data-action="NEXT" title="Próxima faixa" aria-label="Próxima faixa"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v16" /><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></svg></button>
     <span class="media-sep"></span>
-    <button class="media-btn" data-action="VOLUME_DOWN" title="Volume -" aria-label="Diminuir volume">🔉</button>
-    <button class="media-btn" data-action="VOLUME_UP" title="Volume +" aria-label="Aumentar volume">🔊</button>
-    <button class="media-btn" data-action="MUTE" title="Mudo" aria-label="Mudo">🔇</button>
+    <button class="media-btn" data-action="VOLUME_DOWN" title="Volume -" aria-label="Diminuir volume"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /></svg></button>
+    <button class="media-btn" data-action="VOLUME_UP" title="Volume +" aria-label="Aumentar volume"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg></button>
+    <button class="media-btn" data-action="MUTE" title="Mudo" aria-label="Mudo"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /><path d="m16.5 14.5 5-5" /><path d="m16.5 9.5 5 5" /></svg></button>
     <span class="media-sep"></span>
-    <button class="media-btn" id="open-audio-mixer" title="Mixer de som" aria-label="Mixer de som">🎚️</button>
-    <button class="media-btn" id="open-screens" title="Ver telas do PC" aria-label="Ver telas do PC">🖥️</button>
-    <button class="media-btn" id="open-apps" title="Apps abertos" aria-label="Apps abertos">🗂️</button>
+    <button class="media-btn" id="open-audio-mixer" title="Mixer de som" aria-label="Mixer de som"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h4" /><path d="M12 21v-9" /><path d="M12 8V3" /><path d="M17 16h4" /><path d="M19 12V3" /><path d="M19 21v-5" /><path d="M3 14h4" /><path d="M5 10V3" /><path d="M5 21v-7" /></svg></button>
+    <button class="media-btn" id="take-screenshot" title="Tirar print do PC" aria-label="Tirar print do PC"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></svg></button>
+    <button class="media-btn" id="open-screens" title="Ver telas do PC" aria-label="Ver telas do PC"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /><line x1="8" x2="16" y1="21" y2="21" /><line x1="12" x2="12" y1="17" y2="21" /></svg></button>
+    <button class="media-btn" id="open-apps" title="Apps abertos" aria-label="Apps abertos"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /></svg></button>
   </footer>
 
   <datalist id="programs-list"></datalist>
@@ -67,46 +72,57 @@
 
   <section id="editor">
     <div class="editor-inner">
-      <h2><span class="tag">CONFIG</span> Presets</h2>
-      <div class="stats-visibility">
-        <span class="stats-visibility-label">Barra de status:</span>
-        <label><input type="checkbox" id="stat-toggle-cpu" /> CPU</label>
-        <label><input type="checkbox" id="stat-toggle-ram" /> RAM</label>
-        <label><input type="checkbox" id="stat-toggle-disk" /> Disco</label>
-        <label><input type="checkbox" id="stat-toggle-claude5h" /> Claude 5h</label>
-        <label><input type="checkbox" id="stat-toggle-claudeWeek" /> Claude semanal</label>
-        <label class="theme-picker">Tema: <select id="theme-select" aria-label="Tema"></select></label>
+      <div class="editor-head">
+        <h2><span class="tag">CONFIG</span> Meus botões</h2>
+        <button type="button" class="btn-solid" id="editor-close" aria-label="Fechar"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg> FECHAR</button>
       </div>
       <div class="editor-body">
         <div class="editor-col editor-col-list">
           <div class="editor-toolbar">
-            <button class="btn-solid small" id="add-programs">＋ ADICIONAR PROGRAMAS</button>
-            <button class="btn-ghost small" id="add-fs-folder">＋ PASTA DO DISCO</button>
-            <button class="btn-ghost small" id="add-widget">＋ WIDGET</button>
-            <button class="btn-ghost small" id="refresh-programs">🔄 ATUALIZAR PROGRAMAS</button>
-            <a class="btn-ghost small" id="export-btn" href="/api/export" download>⬇ EXPORTAR</a>
-            <button class="btn-ghost small" id="import-btn">⬆ IMPORTAR</button>
-            <input type="file" id="import-file" accept=".json" hidden />
+            <button class="btn-solid small" id="add-link"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13" /><path d="m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11" /><path d="m9 15 6-6" /></svg> LINK</button>
+            <button class="btn-solid small" id="add-programs"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg> PROGRAMA</button>
+            <button class="btn-ghost small" id="add-widget"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg> WIDGET</button>
+            <button class="btn-ghost small" id="add-fs-folder"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16h.01" /><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /><path d="M21.946 12.013H2.054" /><path d="M6 16h.01" /></svg> PASTA DO DISCO</button>
           </div>
-          <input id="preset-search" placeholder="🔎 Buscar preset por nome..." class="preset-search" />
+          <details class="editor-more">
+            <summary>Backup e lista de programas</summary>
+            <div class="editor-toolbar">
+              <button class="btn-ghost small" id="refresh-programs"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg> ATUALIZAR PROGRAMAS</button>
+              <a class="btn-ghost small" id="export-btn" href="/api/export" download><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg> EXPORTAR</a>
+              <button class="btn-ghost small" id="import-btn"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg> IMPORTAR</button>
+              <input type="file" id="import-file" accept=".json" hidden />
+            </div>
+          </details>
+          <input id="preset-search" placeholder="Buscar preset por nome..." class="preset-search" />
           <div id="preset-list"></div>
         </div>
 
         <div class="editor-col editor-col-form">
-          <h3 id="form-title">Novo preset</h3>
+          <h3 id="form-title">Novo botão</h3>
+          <label class="field-label" for="preset-name">Nome</label>
+          <input id="preset-name" placeholder="Ex: YouTube" />
+          <label class="field-label" for="item-type">Tipo e onde fica</label>
           <div class="step-row">
             <select id="item-type">
-              <option value="launcher">ATALHO</option>
-              <option value="folder">PASTA</option>
-              <option value="fs-folder">PASTA DO DISCO</option>
+              <option value="launcher">Atalho (abre algo)</option>
+              <option value="folder">Pasta de botões</option>
+              <option value="fs-folder">Pasta do computador</option>
             </select>
             <select id="item-parent"></select>
           </div>
-          <input id="preset-name" placeholder="NOME" />
-          <input id="item-icon" placeholder="Ícone (emoji opcional — Win+. abre o seletor)" maxlength="8" />
+          <input id="item-icon" placeholder="Emoji (opcional, Win+. abre o seletor)" aria-label="Ícone" maxlength="8" />
+          <label class="field-label" for="item-size">Cor</label>
+          <div class="step-row">
+            <select id="item-size" hidden>
+              <option value="1x1">Pequeno (1×1)</option>
+              <option value="2x1">Largo (2×1)</option>
+              <option value="2x2">Grande (2×2)</option>
+            </select>
+            <div id="item-colors" class="swatches" role="radiogroup" aria-label="Cor"></div>
+          </div>
           <div class="fs-path-row">
             <input id="item-fs-path" readonly aria-label="Pasta escolhida" placeholder="Nenhuma pasta escolhida" />
-            <button type="button" class="btn-ghost small" id="pick-fs-path">📂 ESCOLHER PASTA</button>
+            <button type="button" class="btn-ghost small" id="pick-fs-path"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></svg> ESCOLHER PASTA</button>
           </div>
           <div class="trigger-picker">
             <input id="item-trigger-process" placeholder="Abrir esta pasta sozinho quando eu jogar/abrir... (busque pelo nome, ex: CS2)" autocomplete="off" />
@@ -114,14 +130,27 @@
             <div id="item-trigger-chips" class="trigger-chips"></div>
           </div>
           <div id="steps"></div>
-          <button class="btn-ghost small" id="add-step">+ PASSO</button>
+          <button class="btn-ghost small" id="add-step">+ ADICIONAR AÇÃO</button>
 
           <div class="editor-actions">
             <button class="btn-solid" id="save-preset">SALVAR</button>
-            <button class="btn-ghost" id="new-preset">LIMPAR / NOVO</button>
+            <button class="btn-ghost" id="new-preset">NOVO</button>
           </div>
         </div>
       </div>
+      <details class="editor-more">
+        <summary>Aparência e barra de status</summary>
+      <div class="stats-visibility">
+        <span class="stats-visibility-label">Barra de status:</span>
+        <label><input type="checkbox" id="stat-toggle-cpu" /> CPU</label>
+        <label><input type="checkbox" id="stat-toggle-ram" /> RAM</label>
+        <label><input type="checkbox" id="stat-toggle-disk" /> Disco</label>
+        <label><input type="checkbox" id="stat-toggle-fps" /> FPS</label>
+        <label><input type="checkbox" id="stat-toggle-claude5h" /> Claude 5h</label>
+        <label><input type="checkbox" id="stat-toggle-claudeWeek" /> Claude semanal</label>
+        <label class="theme-picker">Tema: <select id="theme-select" aria-label="Tema"></select></label>
+      </div>
+      </details>
     </div>
   </section>
 
@@ -132,11 +161,11 @@
         <button class="btn-ghost" id="audio-mixer-close">FECHAR</button>
       </div>
       <div class="mixer-tabs" role="tablist" aria-label="Seções do mixer">
-        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-canais" aria-controls="mixer-panel-canais" data-tab="canais">🎚️ Canais</button>
-        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-eq" aria-controls="mixer-panel-eq" data-tab="eq">📊 Equalizador</button>
-        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-auto" aria-controls="mixer-panel-auto" data-tab="auto">🎮 Automático</button>
-        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-voz" aria-controls="mixer-panel-voz" data-tab="voz">🎙 Voz</button>
-        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-efeitos" aria-controls="mixer-panel-efeitos" data-tab="efeitos">🔊 Efeitos</button>
+        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-canais" aria-controls="mixer-panel-canais" data-tab="canais"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 8h4" /><path d="M12 21v-9" /><path d="M12 8V3" /><path d="M17 16h4" /><path d="M19 12V3" /><path d="M19 21v-5" /><path d="M3 14h4" /><path d="M5 10V3" /><path d="M5 21v-7" /></svg> Canais</button>
+        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-eq" aria-controls="mixer-panel-eq" data-tab="eq"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg> Equalizador</button>
+        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-auto" aria-controls="mixer-panel-auto" data-tab="auto"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="10" y1="11" y2="11" /><line x1="8" x2="8" y1="9" y2="13" /><line x1="15" x2="15.01" y1="12" y2="12" /><line x1="18" x2="18.01" y1="10" y2="10" /><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></svg> Automático</button>
+        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-voz" aria-controls="mixer-panel-voz" data-tab="voz"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg> Voz</button>
+        <button type="button" role="tab" class="mixer-tab" id="mixer-tab-efeitos" aria-controls="mixer-panel-efeitos" data-tab="efeitos"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /><path d="M12 6h.01" /><circle cx="12" cy="14" r="4" /><path d="M12 14h.01" /></svg> Efeitos</button>
       </div>
       <div class="mixer-panel" role="tabpanel" id="mixer-panel-canais" aria-labelledby="mixer-tab-canais">
         <div id="audio-devices"></div>
@@ -168,7 +197,7 @@
       <h2><span class="tag">TELAS</span> Prévia dos monitores</h2>
       <div id="screens-list" class="screens-list"></div>
       <div class="editor-actions">
-        <button class="btn-solid" id="screens-refresh">🔄 ATUALIZAR</button>
+        <button class="btn-solid" id="screens-refresh"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg> ATUALIZAR</button>
         <button class="btn-ghost" id="screens-close">FECHAR</button>
       </div>
     </div>
@@ -179,7 +208,7 @@
       <h2><span class="tag">APPS</span> Apps abertos</h2>
       <div id="apps-list" class="apps-list"></div>
       <div class="editor-actions">
-        <button class="btn-solid" id="apps-refresh">🔄 ATUALIZAR</button>
+        <button class="btn-solid" id="apps-refresh"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></svg> ATUALIZAR</button>
         <button class="btn-ghost" id="apps-close">FECHAR</button>
       </div>
     </div>
@@ -194,6 +223,41 @@
       <div id="widget-panel-body"></div>
     </div>
   </section>
+
+  <dialog id="qr-dialog">
+    <p>Aponte a câmera do celular (mesma rede Wi-Fi)</p>
+    <div id="qr-list"></div>
+    <form method="dialog"><button class="btn-ghost">FECHAR</button></form>
+  </dialog>
+
+  <dialog id="profiles-dialog">
+    <h2>Perfis</h2>
+    <div id="profiles-list"></div>
+    <div class="profiles-actions">
+      <button type="button" class="btn-solid" id="profiles-new"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg> NOVO PERFIL</button>
+      <button type="button" class="btn-ghost" id="profiles-close">FECHAR</button>
+    </div>
+  </dialog>
+
+  <dialog id="profile-dialog">
+    <form method="dialog" id="profile-form">
+      <p>Novo perfil</p>
+      <input id="profile-name" placeholder="Nome (ex: Trabalho)" maxlength="40" />
+      <label><input type="checkbox" id="profile-copy" /> Copiar os botões do perfil atual</label>
+      <button class="btn-solid" value="ok">CRIAR</button>
+      <button class="btn-ghost" value="cancel">CANCELAR</button>
+    </form>
+  </dialog>
+
+  <dialog id="link-dialog">
+    <form method="dialog">
+      <p>Novo link</p>
+      <input id="link-url" placeholder="youtube.com" inputmode="url" />
+      <input id="link-name" placeholder="Nome (opcional)" />
+      <button class="btn-solid" value="ok">ADICIONAR</button>
+      <button class="btn-ghost" value="cancel">CANCELAR</button>
+    </form>
+  </dialog>
 
   <div id="toast"></div>
 

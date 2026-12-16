@@ -1,3 +1,4 @@
+import { icon, setIcon } from './icons.js';
 import { api } from './api.js';
 import { showToast } from './toast.js';
 import { createLatestSender } from './volume-sender.js';
@@ -35,7 +36,7 @@ function debounce(key, fn, delay = 120) {
 function wireMuteBtn(btn, initialMuted, onToggle, label) {
   const apply = (muted) => {
     btn.classList.toggle('muted', muted);
-    btn.textContent = muted ? '🔇' : '🔊';
+    setIcon(btn, muted ? 'volume-x' : 'volume-2');
     if (label) btn.setAttribute('aria-label', muted ? `Desmutar ${label}` : `Mutar ${label}`);
   };
   let muted = initialMuted;
@@ -63,10 +64,10 @@ function adjustOnWheel(el, slider, step) {
   }, { passive: false });
 }
 
-function fallbackIcon(icon = '🔊') {
+function fallbackIcon(name = 'volume-2') {
   const span = document.createElement('span');
   span.className = 'audio-row-icon fallback';
-  span.textContent = icon;
+  setIcon(span, name);
   return span;
 }
 
@@ -170,7 +171,7 @@ async function refreshAudioState() {
       key: 'master',
       label: 'MASTER',
       color: CHANNEL_COLORS[0],
-      icon: '🔊',
+      icon: 'volume-2',
       volume: state.master.volume,
       muted: state.master.muted,
       onVolume: (volume) => api('/audio/master', { method: 'POST', body: JSON.stringify({ volume }) }),
@@ -184,7 +185,7 @@ async function refreshAudioState() {
         key: 'mic',
         label: 'MIC',
         color: CHANNEL_COLORS[1],
-        icon: '🎤',
+        icon: 'mic',
         volume: state.mic.volume,
         muted: state.mic.muted,
         onVolume: (volume) => api('/audio/mic', { method: 'POST', body: JSON.stringify({ volume }) }),
@@ -206,7 +207,7 @@ async function refreshAudioState() {
           key: session.pid,
           outputPid: session.pid,
           label: session.displayName || session.processName,
-          icon: '🔊',
+          icon: 'volume-2',
           iconPath: session.exePath ? `/api/icon?path=${encodeURIComponent(session.exePath)}` : null,
           volume: session.volume,
           muted: session.muted,
@@ -333,7 +334,7 @@ function buildGraphicEq(gains) {
 
     const del = document.createElement('span');
     del.className = 'sound-chip-del';
-    del.textContent = '×';
+    setIcon(del, 'x');
     del.title = 'Remover';
     del.setAttribute('role', 'button');
     del.setAttribute('tabindex', '0');
@@ -511,7 +512,7 @@ function buildGraphicEq(gains) {
 
     const del = document.createElement('span');
     del.className = 'sound-chip-del';
-    del.textContent = '×';
+    setIcon(del, 'x');
     del.title = 'Remover';
     del.setAttribute('role', 'button');
     del.setAttribute('tabindex', '0');
@@ -650,7 +651,7 @@ function guideRow(ok, title, detail, actions = []) {
   row.className = 'guide-step';
   const mark = document.createElement('span');
   mark.className = 'guide-mark';
-  mark.textContent = ok ? '✅' : '⚠️';
+  setIcon(mark, ok ? 'circle-check' : 'triangle-alert');
   const body = document.createElement('div');
   const head = document.createElement('strong');
   head.textContent = title;
@@ -909,11 +910,11 @@ async function refreshEq() {
     installLink.href = 'https://sourceforge.net/projects/equalizerapo/';
     installLink.target = '_blank';
     installLink.rel = 'noopener';
-    installLink.textContent = '⬇ BAIXAR EQUALIZER APO';
+    setIcon(installLink, 'download', 'BAIXAR EQUALIZER APO');
 
     const checkBtn = document.createElement('button');
     checkBtn.className = 'btn-ghost small';
-    checkBtn.textContent = '🔄 JÁ INSTALEI, VERIFICAR';
+    setIcon(checkBtn, 'refresh-cw', 'JÁ INSTALEI, VERIFICAR');
     checkBtn.onclick = refreshEq;
 
     actions.append(installLink, checkBtn);
@@ -975,11 +976,11 @@ async function refreshVoice() {
     installLink.href = 'https://clownfish-translator.com/voicechanger/';
     installLink.target = '_blank';
     installLink.rel = 'noopener';
-    installLink.textContent = '⬇ BAIXAR CLOWNFISH';
+    setIcon(installLink, 'download', 'BAIXAR CLOWNFISH');
 
     const checkBtn = document.createElement('button');
     checkBtn.className = 'btn-ghost small';
-    checkBtn.textContent = '🔄 JÁ ABRI, VERIFICAR';
+    setIcon(checkBtn, 'refresh-cw', 'JÁ ABRI, VERIFICAR');
     checkBtn.onclick = refreshVoice;
 
     actions.append(installLink, checkBtn);
@@ -993,7 +994,7 @@ async function refreshVoice() {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.className = 'sound-chip';
-    chip.textContent = `🎙 ${label}`;
+    setIcon(chip, 'mic', label);
     chip.onclick = () => setVoice({ voice: key });
     grid.appendChild(chip);
   });
@@ -1009,12 +1010,12 @@ function buildSoundChip(sound) {
   chip.className = 'sound-chip';
 
   const label = document.createElement('span');
-  label.textContent = `${sound.keybind ? '⌨️' : '🔊'} ${sound.name}`;
+  setIcon(label, sound.keybind ? 'keyboard' : 'volume-2', sound.name);
   if (sound.keybind) label.title = `Aciona o Soundboard do Discord (atalho: ${sound.keybind})`;
 
   const del = document.createElement('span');
   del.className = 'sound-chip-del';
-  del.textContent = '×';
+  setIcon(del, 'x');
   del.title = 'Remover';
   del.setAttribute('role', 'button');
   del.setAttribute('tabindex', '0');

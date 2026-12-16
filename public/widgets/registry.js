@@ -1,3 +1,4 @@
+import { setIcon } from '../icons.js';
 import { openModal } from '../picker.js';
 import { colorFor } from '../grid.js';
 
@@ -191,7 +192,7 @@ export function openWidgetGallery(onPick) {
       item.className = 'picker-row widget-gallery-item';
       const icon = document.createElement('span');
       icon.className = 'widget-gallery-icon';
-      icon.textContent = def.icon;
+      setIcon(icon, def.icon);
       const text = document.createElement('span');
       text.className = 'widget-gallery-text';
       const label = document.createElement('strong');
