@@ -105,11 +105,19 @@ cada uma isolada.
     iniciar/parar gravação ou stream).
 - **Presets com múltiplos passos.** Um botão abre Spotify, Brave e VS Code de
   uma vez, por exemplo.
+- **Espera entre passos.** Cada passo pode esperar alguns segundos antes de
+  rodar, então um botão abre o Discord, espera 3 segundos e depois abre o
+  jogo.
 - **Posicionamento por monitor.** Cada passo escolhe o monitor e decide se
   entra em tela cheia ou fica numa posição e tamanho específicos.
 - **Segurar pra fechar.** Segurar um botão encerra exatamente o que aquele
   preset abriu, rastreado por PID ou HWND. Não mata processos com o mesmo
   nome que já estavam abertos por outro motivo.
+- **Toque duplo.** Um botão pode rodar uma segunda lista de passos no toque
+  duplo. Segurar continua fechando tudo o que as duas listas abriram.
+- **Botões que mostram estado.** Um botão pode acompanhar o mic, a gravação
+  ou a live do OBS, ou o mudo do mic ou do som do Windows, e acende com
+  ícone e cor próprios enquanto aquele estado está ligado.
 - **URLs em janela própria.** Abrem via `--app=`, sem abas nem barra de
   endereço, e fecham individualmente sem derrubar o navegador inteiro.
 - **Descoberta automática de programas.** Varre Menu Iniciar, Desktop, e os
@@ -125,9 +133,17 @@ cada uma isolada.
   de uso da sessão (5h e semanal) do Claude Code. É por conta, então fica
   atualizado mesmo quando o uso é em outra máquina. Escolhe quais tiles
   aparecem no painel CONFIG.
+- **Editor de ícone e ícone ao vivo.** Suba uma imagem sua para o botão,
+  escolha a cor de fundo, mude o título para cima ou esconda, e mostre um
+  valor ao vivo na face (CPU, RAM, disco livre ou relógio).
+- **Sincronização ao vivo.** Todo celular ou aba aberta atualiza assim que
+  algo muda em outro.
 - **PWA instalável.** Funciona como app na tela inicial do celular, com
   layout compacto em landscape: até 4 botões por página, numa bandeja
   deslizável, igual ícones de celular.
+- **Deck no PC.** Ctrl+Alt+D abre ou esconde uma janela pequena do RigDeck
+  que fica por cima de tudo no próprio PC, como o Virtual Stream Deck da
+  Elgato. Usa Brave, Chrome ou Edge em modo app.
 - **Export e import.** Backup de todos os presets em um JSON.
 - **Auto-start sem admin.** Sobe sozinho no login via atalho na pasta
   Inicializar do Windows, sem privilégios elevados.

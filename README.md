@@ -106,11 +106,18 @@ can be tested in isolation.
     start/stop recording or streaming).
 - **Multi-step presets.** One button opens Spotify, Brave and VS Code at
   once, for example.
+- **Wait between steps.** Each step can wait a few seconds before it runs,
+  so one button can open Discord, wait 3 seconds and then open the game.
 - **Per-monitor positioning.** Each step picks its monitor and decides
   whether to go fullscreen or use a specific position and size.
 - **Hold to close.** Holding a button closes exactly what that preset
   opened, tracked by PID or HWND. It doesn't kill processes with the same
   name that were already open for another reason.
+- **Double tap.** A button can run a second list of steps on a double tap.
+  Holding still closes everything both lists opened.
+- **Buttons that show state.** A button can follow the OBS mic, recording
+  or stream, or the Windows mic or sound mute, and light up with its own
+  icon and color while that state is on.
 - **URLs in their own window.** Open via `--app=`, with no tabs or address
   bar, and close individually without taking down the whole browser.
 - **Automatic program discovery.** Scans the Start Menu, Desktop, and the
@@ -126,9 +133,17 @@ can be tested in isolation.
   5h/weekly usage percentage (account-wide, so it stays current even when
   usage happens on another machine). Pick which tiles show from the CONFIG
   panel.
+- **Icon editor and live icons.** Upload your own image for a button, pick a
+  background color, move the title to the top or hide it, and show a live
+  value on the face (CPU, RAM, free disk or the clock).
+- **Live sync.** Every open phone or tab updates as soon as something
+  changes on another one.
 - **Installable PWA.** Works as a home-screen app on the phone, with a
   compact landscape layout: up to 4 buttons per page, in a sliding tray,
   like phone app icons.
+- **Deck on the PC.** Ctrl+Alt+D opens or hides a small RigDeck window that
+  stays on top of everything on the PC itself, like Elgato's Virtual Stream
+  Deck. It uses Brave, Chrome or Edge in app mode.
 - **Export and import.** Back up all presets in a single JSON file.
 - **Auto-start without admin.** Starts itself on login via a shortcut in the
   Windows Startup folder, with no elevated privileges required.

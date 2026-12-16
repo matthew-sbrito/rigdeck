@@ -7,6 +7,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Live sync: a new `GET /api/events` server-sent-events stream pushes
+  `presets-changed` to every open device, so an edit on one phone shows up
+  on the others right away.
+- Stateful buttons: a launcher can follow a state source (OBS mic muted,
+  OBS recording, OBS live, Windows mic muted, Windows sound muted) and
+  light up with its own icon and color while the state is on. The server
+  reads the states every 2 s only while someone is connected. New
+  `GET /api/states` route.
+- Wait between steps: each step can wait a number of seconds before it
+  runs (`delayMs`, capped at 60 s), so a multi-action can open Discord,
+  wait 3 s, then open the game.
+- Double tap: a launcher can have a second list of steps for a double tap
+  (`doubleSteps`, `POST /api/presets/:id/run?variant=double`). Holding
+  still closes what both lists opened.
+- Icon editor: upload your own image (resized to 128 px in the browser),
+  pick a background color and put the title at the bottom, at the top or
+  hide it.
+- Live icon: a tile can show a live value over its icon (CPU %, RAM %,
+  free disk, clock).
+- Deck on the PC: Ctrl+Alt+D opens or hides a small always-on-top
+  RigDeck window on the PC itself, like Elgato's Virtual Stream Deck.
 - Screen preview: a 🖥️ button in the media bar opens a screenshot of each
   monitor (JPEG, captured on demand, nothing stored) so you can check the PC
   from your phone. New `GET /api/screens/:index` route. Needs the `scripts`
